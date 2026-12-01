@@ -1,0 +1,30 @@
+{
+  "name": "contabiltech",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c magenta,cyan \"npm run dev -w @contabiltech/api\" \"npm run dev -w @contabiltech/web\"",
+    "storybook": "npm run storybook -w @contabiltech/web",
+    "build": "npm run build -w @contabiltech/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "oxlint",
+    "test": "npm run test --workspaces --if-present",
+    "test:stories": "npm run test:stories -w @contabiltech/web",
+    "build-storybook": "npm run build-storybook -w @contabiltech/web",
+    "db:generate": "npm run db:generate -w @contabiltech/api",
+    "db:migrate": "npm run db:migrate -w @contabiltech/api",
+    "vercel-build": "node scripts/vercel-build.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7",
+    "esbuild": "^0.28.2",
+    "oxlint": "^1.90.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
