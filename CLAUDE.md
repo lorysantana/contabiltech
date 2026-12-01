@@ -12,12 +12,16 @@ Os comandos rodam na raiz (ver README).
 - **Protótipo (referência de design):** "ERM Gestor" no Claude Design,
   https://claude.ai/design/p/6ec911e2-6508-4ada-b3bb-a7856a1bc7f8?file=ERM+Gestor.dc.html
   Ainda não há um artifact ou export dele para leitura.
+- **Relatório do projeto:** ainda não definido. Na primeira vez que ela rodar `/update-docs`
+  (`.claude/skills/update-docs/SKILL.md`), pergunte o link do Google Doc e registre o ID aqui.
 - **GitHub:** https://github.com/lorysantana/contabiltech (privado), configurado como `origin`.
 
 ## Regras de trabalho
 
 1. Responda em português.
 2. **Sem commits por conta própria.** Não rode `git commit` nem `git push` sem pedido explícito da usuária.
+   Invocar `/mr` (`.claude/skills/mr/SKILL.md`) é esse pedido: cria a branch `<tipo>/<nome>`, divide em commits
+   lógicos, faz push e abre o PR para a `main`. O merge é sempre dela.
 3. Commits: Conventional Commits **sem escopo entre parênteses** (ex.: `feat: add ...`), uma frase em inglês,
    **sem** linha `Co-Authored-By`. Descrição de PR em português e **sem** rodapé "Generated with Claude Code".
 
