@@ -8,8 +8,6 @@ const schema = z.object({
   DATABASE_URL: z.string().default('pglite://.data/dev'),
   /** Endereço público do app (frontend e API no mesmo domínio). */
   APP_URL: z.url().default('http://localhost:5173'),
-  GOOGLE_CLIENT_ID: z.string().optional(),
-  GOOGLE_CLIENT_SECRET: z.string().optional(),
 });
 
 export type Config = z.infer<typeof schema>;
