@@ -10,8 +10,8 @@ argument-hint: "[foco opcional, ex.: capítulo 4]"
 Invocar `/update-docs` é o pedido da usuária para **editar o relatório** diretamente, sem pedir confirmação antes.
 O histórico de versões do Google Docs guarda o estado anterior.
 
-- **Documento:** o Google Doc indicado em "Relatório do projeto" no CLAUDE.md. **Se não houver nenhum lá**, pare e peça
-  o link a ela. Depois grave o ID no CLAUDE.md (seção Referências) e, nesta skill, troque `<ID-DO-DOC>` pelo ID.
+- **Documento:** Google Doc `1YMSiDvZFBLUVreVw1igT1b0CaQElnYNhLnCRBOiOsFs`
+  ("ContabilTech – Relatório do projeto por etapas"), uma aba só (`t.0`).
 - **Argumento opcional:** `$ARGUMENTS`. Se vier, priorize esse trecho, mas mantenha o documento inteiro coerente.
 - Responda em português.
 
@@ -36,30 +36,33 @@ O histórico de versões do Google Docs guarda o estado anterior.
 
 ## Mapa do documento
 
-**Ainda não mapeado.** Na primeira execução, leia o documento e preencha esta tabela com os capítulos reais
-(confirme com ela quais são escritos só por ela). Modelo, vindo do projeto TCGato (Capítulo N = Etapa N):
+Os capítulos seguem as etapas: **Capítulo N = Etapa N**. Antes do Capítulo 1 há um cabeçalho (projeto, curso,
+integrante, orientadora, comunidade atendida) com a linha **Etapas documentadas**, que resume o que já foi concluído.
 
-| Capítulo | Etapa | Fonte de verdade no repositório |
-| --- | --- | --- |
-| Requisitos, protótipo (UX/UI) | 1-2 | Escritos pela usuária. Só referências cruzadas, a não ser que ela peça. |
-| Frontend | 3 | `apps/web`, Storybook, README, CLAUDE.md |
-| Backend e nuvem | 4 | `apps/api`, `packages/shared`, README, migrações em `apps/api/drizzle` |
-| Divulgação, implantação, operação | 5-7 | Quase tudo vem da usuária. `vercel.json` e scripts de build para a implantação. |
+| Capítulo | Etapa | Horas | Fonte de verdade no repositório |
+| --- | --- | --- | --- |
+| 1. Prototipação, modelagem e alinhamento | 1 | 20 | Escrito pela usuária (escopo do MVP, regras de negócio RN01 a RN08, modelagem, protótipo, validação). Só muda se ela pedir; aqui, só referências cruzadas (limitações e próximos passos). |
+| 2. Desenvolvimento de API (backend) | 2 | 30 | `apps/api`, `packages/shared`, README, migrações em `apps/api/drizzle` |
+| 3. Desenvolvimento de interface (frontend) | 3 | 25 | `apps/web`, Storybook, README, CLAUDE.md |
+| 4. Automação, testes e divulgação interna | 4 | 10 | Testes (`*.test.ts`, stories) e CI em `.github/workflows`. O comunicado interno vem da usuária. |
+| 5. Implantação, observação presencial e oficina de capacitação | 5 | 15 | Só da usuária (implantação no escritório, observação, oficina, feedback). |
+
+A comunidade atendida é o Escritório Rural de Maringá (ERM). O feedback do escritório só entra se ela informar.
 
 ### Formato de um capítulo
 
-Copie o formato dos capítulos já preenchidos (o 2 e o 3 são o modelo):
+Copie o formato do Capítulo 1, o único preenchido até agora:
 
-- Título `HEADING_1` "Capítulo N. Título". O 2 e o 3 começam em página nova (`pageBreakBefore`); os demais, não.
+- Título `HEADING_1` "Capítulo N. Título", sem quebra de página antes.
 - Primeiro parágrafo: **Carga horária prevista:** em negrito e "X horas." normal. Em etapa não iniciada, a mesma linha
-  continua com a descrição curta e "Etapa ainda não iniciada.". Ao preencher, a linha fica só com a carga horária.
+  continua com a descrição curta da etapa. Ao preencher, a linha fica só com a carga horária.
 - Seções `HEADING_2` (subseções `HEADING_3`). Comece por **Resumo** e termine em **Próximos passos**. As do meio dependem
   da etapa. Ex.: no backend, Tecnologias escolhidas, Modelo de dados, Rotas, Autenticação e sessão, Testes, Nuvem e custos.
 - Corpo em `NORMAL_TEXT` justificado. Listas com `BULLET_DISC_CIRCLE_SQUARE`. Quando o item tem rótulo,
   o rótulo vai em negrito com os dois-pontos ("**Vite:** servidor de…").
 - Sem números digitados na frente de seções ou itens de lista.
 - Tabelas só se o capítulo pedir uma comparação (ex.: requisito × como foi atendido). Copie o estilo das tabelas
-  do Capítulo 2: colunas de largura fixa, padding de 4,5 pt e a primeira linha como cabeçalho.
+  do Capítulo 1 (quadro de módulos): colunas de largura fixa, padding de 4,5 pt e a primeira linha como cabeçalho.
 
 ## Passo a passo
 
@@ -125,7 +128,7 @@ que ainda estejam erradas (ex.: buscar "Etapa " e "não iniciada").
 
 ### 7. Relatório final
 
-Em poucas linhas, com o link `https://docs.google.com/document/d/<ID-DO-DOC>/edit`
+Em poucas linhas, com o link `https://docs.google.com/document/d/1YMSiDvZFBLUVreVw1igT1b0CaQElnYNhLnCRBOiOsFs/edit`
 (o link não muda):
 
 - o que foi preenchido ou alterado, por capítulo;
