@@ -20,6 +20,11 @@ export default defineConfig({
     projects: [
       {
         extends: true,
+        // Regras e rotas do mock, em node (sem navegador)
+        test: { name: 'unit', include: ['src/**/*.test.ts'], environment: 'node' },
+      },
+      {
+        extends: true,
         // Roda cada story como teste (renderização + a11y) no Chromium headless
         plugins: [storybookTest({ configDir: path.join(dirname, '.storybook') })],
         test: {
