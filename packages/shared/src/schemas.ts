@@ -1,0 +1,94 @@
+/*
+ * Validação das entradas das rotas, com as mensagens do protótipo. O frontend usa estes schemas
+ * para apontar o campo com erro antes de salvar; o mock (e a API da Etapa 2) responde 400
+ * `invalid_input` com a primeira mensagem.
+ */
+import { z } from 'zod';
+import { GRUPOS_ITEM, PERFIS } from './domain';
+
+const EMAIL = /^\S+@\S+\.\S+$/;
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+const tipo = z.enum(['E', 'S']);
+const data = (msg: string) => z.string().regex(ISO, msg);
+const centavos = (msg: string) => z.number({ error: msg }).int(msg).positive(msg);
+const texto = z.string().trim();
+
+export const credenciaisSchema = z.object({
+  email: z.string().trim().regex(EMAIL, 'Informe um e-mail válido.'),
+  senha: z.string().min(1, 'E-mail ou senha incorretos.'),
+});
+
+/** RN02 e RN03: descrição, valor maior que zero, data e categoria são obrigatórios. */
+export const lancamentoSchema = z.object({
+  tipo,
+  desc: texto.min(1, 'Informe uma descrição.'),
+  valor: centavos('Informe um valor maior que zero.'),
+  data: data('Informe a data.'),
+  cat: z.string().min(1, 'Escolha uma categoria.'),
+  forma: z.string(),
+  forn: z.string(),
+  obs: z.string(),
+});
+
+export const contaSchema = z.object({
+  desc: texto.min(1, 'Informe uma descrição.'),
+  valor: centavos('Informe um valor maior que zero.'),
+  venc: data('Informe o vencimento.'),
+  cat: z.string().min(1, 'Escolha uma categoria.'),
+  forn: z.string(),
+  recorrente: z.boolean(),
+  forma: z.string(),
+});
+
+export const pagamentoSchema = z.object({
+  valor: centavos('Informe o valor pago.'),
+  pagoEm: data('Informe a data do pagamento.'),
+  forma: z.string(),
+});
+
+export const movimentacaoSchema = z.object({
+  item: z.string().min(1, 'Escolha o item.'),
+  tipo,
+  qtd: z.number({ error: 'Informe a quantidade.' }).int('Informe a quantidade.').positive('Informe a quantidade.'),
+  data: data('Informe a data.'),
+  obs: z.string(),
+  caixa: z.boolean(),
+  valor: z.number().int().min(0),
+  forma: z.string(),
+});
+
+export const itemSchema = z.object({
+  nome: texto.min(1, 'Informe o nome do item.'),
+  grupo: z.enum(GRUPOS_ITEM),
+  un: texto.min(1, 'Informe a unidade.'),
+  min: z.number({ error: 'Informe o mínimo.' }).int('Informe o mínimo.').min(0, 'Informe o mínimo.'),
+  qtd: z.number().int().min(0).optional(),
+});
+
+export const categoriaSchema = z.object({
+  nome: texto.min(1, 'Informe o nome.'),
+  tipo,
+});
+
+export const fornecedorSchema = z.object({
+  nome: texto.min(1, 'Informe o nome.'),
+  doc: z.string(),
+  tel: z.string(),
+});
+
+export const usuarioSchema = z.object({
+  nome: texto.min(1, 'Informe o nome.'),
+  email: z.string().trim().regex(EMAIL, 'Informe um e-mail válido.'),
+  perfil: z.enum(PERFIS),
+});
+
+/** Erros por campo (primeira mensagem de cada um), para os formulários. */
+export function fieldErrors(error: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? '');
+    if (key && !out[key]) out[key] = issue.message;
+  }
+  return out;
+}
