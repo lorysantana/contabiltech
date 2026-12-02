@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { addMonth, diasEntre, emBaixa, situacaoConta } from './rules.ts';
+import { addDias, addMonth, diasEntre, emBaixa, mesesComMovimento, proximoMes, saldoCaixa, situacaoConta, soma, usoCadastro } from './rules.ts';
 import { lancamentoSchema, fieldErrors } from './schemas.ts';
 import { seed } from './seed.ts';
 
@@ -22,6 +22,31 @@ describe('regras', () => {
   test('item em baixa no mínimo ou abaixo', () => {
     expect(emBaixa({ qtd: 2, min: 2 })).toBe(true);
     expect(emBaixa({ qtd: 3, min: 2 })).toBe(false);
+  });
+  test('datas e meses viram o ano', () => {
+    expect(addDias('2026-11-30', 1)).toBe('2026-12-01');
+    expect(addDias('2026-12-31', 30)).toBe('2027-01-30');
+    expect(proximoMes('2026-12')).toBe('2027-01');
+  });
+
+  test('saldo do caixa e somas por tipo (RN07)', () => {
+    const ls = [{ tipo: 'E', valor: 500 }, { tipo: 'S', valor: 200 }, { tipo: 'E', valor: 100 }] as const;
+    expect(soma(ls, 'E')).toBe(600);
+    expect(soma(ls, 'S')).toBe(200);
+    expect(saldoCaixa(1000, 600, 200)).toBe(1400);
+  });
+
+  test('meses com movimento vão do primeiro lançamento até hoje', () => {
+    expect(mesesComMovimento('2026-09-05', '2026-11-30')).toEqual(['2026-09', '2026-10', '2026-11']);
+    expect(mesesComMovimento('2026-11-29', '2027-01-02')).toEqual(['2026-11', '2026-12', '2027-01']);
+    expect(mesesComMovimento(null, '2026-11-30')).toEqual(['2026-11']);
+    expect(mesesComMovimento('2027-02-01', '2026-11-30')).toEqual(['2026-11']);
+  });
+
+  test('uso de categorias e fornecedores (RN08)', () => {
+    expect(usoCadastro({ lancamentos: 3, contasAbertas: 1, contas: 2 })).toEqual({ uso: 4, emUso: true });
+    expect(usoCadastro({ lancamentos: 0, contasAbertas: 0, contas: 1 })).toEqual({ uso: 0, emUso: true });
+    expect(usoCadastro({ lancamentos: 0, contasAbertas: 0, contas: 0 })).toEqual({ uso: 0, emUso: false });
   });
 });
 

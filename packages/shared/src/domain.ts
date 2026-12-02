@@ -20,6 +20,9 @@ export type Origem = 'manual' | 'conta' | 'mantimento';
 export const GRUPOS_ITEM = ['Copa', 'Limpeza', 'Escritório'] as const;
 export type GrupoItem = (typeof GRUPOS_ITEM)[number];
 
+/** Categoria das compras de mantimentos lançadas no caixa (RN06); criada pela migração do banco. */
+export const CATEGORIA_MANTIMENTOS = 'c10';
+
 // Entidades ------------------------------------------------------------------------------
 
 export interface Usuario {

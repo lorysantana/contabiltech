@@ -27,11 +27,29 @@ Node 22.12 ou mais novo.
 | `npm run build` | Build de produção do web |
 | `npm run db:generate` | Gera a migração SQL a partir de `apps/api/src/db/schema.ts` |
 | `npm run db:migrate` | Aplica as migrações no banco de `DATABASE_URL` |
+| `npm run db:seed` | Apaga o banco local e carrega os dados do protótipo e os usuários de exemplo (só PGlite) |
 | `npm run vercel-build` | Gera `.vercel/output` (site + função da API empacotada com esbuild) |
 
 ## Configuração
 
 Copie `apps/api/.env.example` para `apps/api/.env`. Sem nada preenchido, a API usa um PGlite local em `apps/api/.data`.
+
+### Banco de dados
+
+O modelo fica em `apps/api/src/db/schema.ts` (tabelas do Capítulo 1 do relatório) e as migrações em
+`apps/api/drizzle`. A primeira cria as tabelas; a segunda grava o que todo banco precisa, inclusive o de produção:
+as categorias padrão da RN02 e o saldo inicial do caixa (zero). Depois de mudar o schema, rode `npm run db:generate`.
+
+- Ids em texto com o prefixo do protótipo (`l52`, `k7`, `c10`…), gerados por uma sequência por tabela.
+- Valores em centavos e datas sem hora; "sem fornecedor" é `null` no banco e `''` na API.
+- O banco também garante as regras: a categoria do lançamento é do mesmo tipo (RN02), categorias e fornecedores
+  usados não podem ser excluídos (RN08), valores são positivos e o estoque nunca fica negativo (RN06).
+- `npm run db:seed` carrega no PGlite local os dados do protótipo (set. a nov. de 2026) e os usuários de exemplo,
+  todos com a senha `erm@2026`: `marta@` (Administrador), `carlos@` (Financeiro), `ana@` e `rafael@`
+  (Colaborador), em `@escritoriorural.com.br`.
+
+Nos testes da API, `setup()` de `apps/api/src/testing.ts` abre um PGlite em memória já migrado e com os dados do
+protótipo, com o relógio parado em 30/11/2026 e um "navegador" que guarda os cookies.
 
 ## Frontend e API simulada
 

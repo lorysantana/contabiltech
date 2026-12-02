@@ -4,7 +4,7 @@
  * usá-los para popular o banco de desenvolvimento. Exportado em `@contabiltech/shared/seed`, fora do
  * índice, para não entrar no build de produção do frontend.
  */
-import type { Categoria, Conta, Fornecedor, ItemMantimento, Lancamento, Movimentacao, Usuario } from './domain';
+import { CATEGORIA_MANTIMENTOS, type Categoria, type Conta, type Fornecedor, type ItemMantimento, type Lancamento, type Movimentacao, type Usuario } from './domain';
 
 /** "Hoje" fixo do protótipo. */
 export const HOJE = '2026-11-30';
@@ -30,8 +30,7 @@ export const CATEGORIAS: Categoria[] = [
   { id: 'c12', nome: 'Manutenção', tipo: 'S' },
 ];
 
-/** Categoria das compras de mantimentos lançadas no caixa (RN06). */
-export const CATEGORIA_MANTIMENTOS = 'c10';
+export { CATEGORIA_MANTIMENTOS };
 
 export const FORNECEDORES: Fornecedor[] = [
   { id: 'f1', nome: 'Imobiliária Ingá', doc: '12.418.903/0001-40', tel: '(44) 3025-1100' },

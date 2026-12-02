@@ -1,7 +1,11 @@
 /* Banco em memória do mock e as consultas derivadas que as rotas devolvem. */
 import {
   emBaixa,
+  mesesComMovimento,
+  saldoCaixa,
   situacaoConta,
+  soma,
+  usoCadastro,
   type Categoria,
   type Conta,
   type ContaView,
@@ -10,7 +14,6 @@ import {
   type Lancamento,
   type LancamentoView,
   type Movimentacao,
-  type Tipo,
   type Usuario,
 } from '@contabiltech/shared';
 import type { SeedData } from '@contabiltech/shared/seed';
@@ -95,34 +98,22 @@ export class Db {
   /** Saldo do caixa interno até o fim do mês `ate` (inclusive) ou de todo o período. */
   saldo(ate?: string) {
     const ls = ate ? this.lancamentos.filter((l) => l.data.slice(0, 7) <= ate) : this.lancamentos;
-    return this.saldoInicial + soma(ls, 'E') - soma(ls, 'S');
+    return saldoCaixa(this.saldoInicial, soma(ls, 'E'), soma(ls, 'S'));
   }
 
   /** Meses com movimento, do primeiro lançamento até o mês de hoje. */
   meses() {
-    const first = this.lancamentos.reduce((m, l) => (l.data < m ? l.data : m), this.hoje).slice(0, 7);
-    const out: string[] = [];
-    for (let ym = first; ym <= this.mesAtual; ym = proximoMes(ym)) out.push(ym);
-    return out;
+    const primeira = this.lancamentos.reduce<string | null>((m, l) => (m === null || l.data < m ? l.data : m), null);
+    return mesesComMovimento(primeira, this.hoje);
   }
 
   /** Lançamentos e contas em aberto que usam a categoria ou o fornecedor (coluna "Uso"). */
   uso(campo: 'cat' | 'forn', id: string) {
-    const emLanc = this.lancamentos.filter((l) => l[campo] === id).length;
     const emConta = this.contas.filter((c) => c[campo] === id);
-    return {
-      uso: emLanc + emConta.filter((c) => c.status === 'aberta').length,
-      emUso: emLanc > 0 || emConta.length > 0,
-    };
+    return usoCadastro({
+      lancamentos: this.lancamentos.filter((l) => l[campo] === id).length,
+      contasAbertas: emConta.filter((c) => c.status === 'aberta').length,
+      contas: emConta.length,
+    });
   }
-}
-
-export function soma(ls: Lancamento[], tipo: Tipo) {
-  return ls.filter((l) => l.tipo === tipo).reduce((s, l) => s + l.valor, 0);
-}
-
-export function proximoMes(ym: string) {
-  const y = Number(ym.slice(0, 4));
-  const m = Number(ym.slice(5, 7));
-  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
 }
