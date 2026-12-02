@@ -1,3 +1,69 @@
-/* Tokens do tema (cores, fontes, sombras), copiados do protótipo quando as telas forem implementadas. */
+/*
+ * Tokens do ERM Gestor, extraídos 1:1 do protótipo navegável (Claude Design).
+ * Cada valor aparece literalmente nos estilos do protótipo; não arredondar nem "harmonizar".
+ */
 @theme {
+  /* Tipografia */
+  --font-sans: 'Barlow', system-ui, sans-serif;
+  --font-display: 'Barlow Condensed';
+  --font-icon: 'Material Symbols Outlined';
+
+  /* Azul (marca, ação principal) */
+  --color-primary: #0476d9;
+  --color-primary-ink: #034c8c; /* hover do botão, links, títulos de destaque */
+  --color-focus: #29b9f2; /* outline de foco dos botões */
+  --color-accent: #3de0f2; /* ciano sobre o fundo escuro */
+
+  /* Escuro (sidebar, login, cartões de saldo, toast) */
+  --color-sidebar: #1e262f;
+  --color-sidebar-text: #c9d2dc;
+  --color-sidebar-muted: #aeb9c5;
+  --color-sidebar-strong: #e3e8ed;
+
+  /* Texto */
+  --color-ink: #1c232b;
+  --color-ink-2: #2e3741; /* rótulos de campo, texto de tabela */
+  --color-muted: #5a6571;
+  --color-subtle: #8c99a7; /* chevron das linhas, rodapé do login */
+
+  /* Neutros */
+  --color-canvas: #e9edf1; /* fundo da página */
+  --color-app: #f1f3f6; /* fundo do app */
+  --color-border: #dce1e7; /* borda de cartões e header */
+  --color-border-input: #c9d1da; /* borda de campos e botões outline */
+  --color-divider: #e8ecf0; /* divisória de cabeçalhos de cartão */
+  --color-row: #eef1f4; /* divisória de linhas */
+  --color-table-head: #f7f9fb; /* cabeçalho de tabela, painéis internos */
+  --color-hover: #f4f6f9; /* hover de linha clicável */
+  --color-track: #e3e8ed; /* trilho do segmentado */
+  --color-bar-track: #edf0f3; /* trilho de barras de progresso */
+
+  /* Tons de status (fundo suave + texto) */
+  --color-ok: #1e6b45;
+  --color-ok-soft: #e4f3eb;
+  --color-bad: #a8322a;
+  --color-bad-soft: #fbe7e4;
+  --color-warn: #7a4a00;
+  --color-warn-soft: #fdf0d9;
+  --color-info: #034c8c;
+  --color-info-soft: #e6f1fc;
+  --color-neu: #454e59;
+  --color-neu-soft: #edf0f3;
+
+  /* Barras e destaques */
+  --color-bar-ok: #2e8b5b;
+  --color-bar-bad: #c2412f;
+  --color-bar-warn: #d9921f;
+  --color-danger: #c2412f; /* botão de confirmar exclusão */
+  --color-badge-bad: #e0533f; /* contador vermelho da navegação */
+  --color-badge-warn: #f0b44c; /* contador âmbar da navegação */
+
+  /* Sombras */
+  --shadow-segment: 0 1px 2px rgba(28, 35, 43, 0.18);
+  --shadow-modal: 0 24px 60px rgba(20, 28, 36, 0.35);
+  --shadow-menu: 0 12px 32px rgba(20, 28, 36, 0.3);
+  --shadow-toast: 0 12px 32px rgba(20, 28, 36, 0.35);
+  --shadow-knob: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-focus: 0 0 0 3px rgba(4, 118, 217, 0.15);
+  --shadow-device: 0 40px 80px -40px rgba(20, 30, 45, 0.45), 0 0 0 1px #d3d9e0;
 }
