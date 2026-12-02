@@ -4,6 +4,7 @@
  * existir um handler para toda rota do contrato.
  */
 import {
+  addDias,
   addMonth,
   categoriaSchema,
   contaSchema,
@@ -13,6 +14,7 @@ import {
   lancamentoSchema,
   movimentacaoSchema,
   pagamentoSchema,
+  soma,
   usuarioSchema,
   type CategoriaView,
   type Conta,
@@ -33,7 +35,7 @@ import {
 import { CATEGORIA_MANTIMENTOS, SENHA_TESTE } from '@contabiltech/shared/seed';
 import type { RouteKey } from '../routes';
 import { fail, found, parse, type Ctx, type Handler } from './context';
-import { soma, type Db } from './db';
+import type { Db } from './db';
 
 const sessao = (db: Db, userId: string): Sessao => ({ usuario: found(db.usuarios, userId, 'Usuário'), hoje: db.hoje, meses: db.meses() });
 
@@ -348,10 +350,6 @@ const cadastros = {
 
 function emailLivre(db: Db, email: string, exceto?: string) {
   if (db.usuarios.some((u) => u.id !== exceto && u.email.toLowerCase() === email.toLowerCase())) fail(409, 'conflict', 'Este e-mail já está cadastrado.');
-}
-
-function addDias(iso: string, n: number) {
-  return new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
 }
 
 export const handlers: Record<RouteKey, Handler> = { ...auth, ...painel, ...lancamentos, ...contas, ...mantimentos, ...relatorios, ...cadastros };
