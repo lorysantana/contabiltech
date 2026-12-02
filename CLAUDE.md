@@ -44,6 +44,16 @@ Segue o relatório (RN01): login com **e-mail e senha**, senha guardada com hash
 um e-mail e uma senha criados por quem administra o sistema, com um dos perfis Administrador, Financeiro ou Colaborador.
 Ainda não implementado (Etapa 2).
 
+Decidido em 2026-12-02: **sem serviço de e-mail**. Ao cadastrar um usuário (ou em "Gerar nova senha"), a API gera
+uma senha provisória, a tela a mostra uma única vez ao administrador, que a repassa pessoalmente, e o usuário é
+obrigado a trocá-la no primeiro acesso (`Sessao.trocarSenha`, `PUT /api/auth/senha`). O primeiro Administrador é
+criado pelo script `db:admin`. Use `bcryptjs` (JS puro) e `hono/jwt`, para não quebrar o bundle da Vercel.
+
+### Hospedagem (decidido em 2026-12-02)
+
+Igual ao TCGato: Vercel (função em `gru1`) + Neon (`sa-east-1`), planos gratuitos. Variáveis: `DATABASE_URL`,
+`JWT_SECRET` e `APP_URL`; o ambiente Development da Vercel nunca tem `DATABASE_URL`.
+
 Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `build` e `test:stories`.
 
 ### Design system (Storybook)
@@ -68,7 +78,13 @@ Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `buil
 - Contrato da API: `apps/web/src/api/routes.ts` (rotas, perfis e formatos) + `packages/shared` (tipos em `domain.ts`,
   regras em `rules.ts`, schemas Zod com as mensagens do protótipo em `schemas.ts`, dados do protótipo em
   `@contabiltech/shared/seed`). A Etapa 2 implementa essas rotas no Hono; o mock é a referência de comportamento.
-- API: só `GET /api/health`; o schema do banco está vazio.
+- API: só `GET /api/health`. Banco pronto (#5): schema em `apps/api/src/db/schema.ts` (nomes em português, ids
+  com o prefixo do protótipo), migrações em `apps/api/drizzle` (a `0001` grava as categorias padrão), `db:seed` e
+  helper de testes `setup()` em `src/testing.ts`. Os cálculos do caixa e do uso ficam em `packages/shared/src/rules.ts`.
+  O driver `neon-http` não faz transações: as rotas que precisam delas (#9, #10) vão exigir trocar o driver ou usar `db.batch`.
+- Trabalho planejado em issues no GitHub: milestone "Etapa 2: API (backend)" (#5 a #14, uma por módulo, label
+  `backend`) e "Implantação em produção" (#15 a #22, adaptadas das #5 a #13 do TCGato). As labels
+  `responsável: Lory` e `responsável: Claude` dizem quem faz. Ao terminar uma issue, marque o checklist dela.
 
 ## Ambiente
 
