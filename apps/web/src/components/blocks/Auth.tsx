@@ -16,6 +16,8 @@ export interface LoginPanelProps {
   defaultEmail?: string;
   defaultPassword?: string;
   onSubmit?: (email: string, senha: string) => void;
+  /** Chamado ao digitar no e-mail ou na senha (a tela apaga o erro, como no protótipo). */
+  onEdit?: () => void;
   /** Preenche um acesso de teste (só no protótipo e em desenvolvimento). */
   testAccess?: { email: string; senha: string };
   className?: string;
@@ -29,6 +31,7 @@ export function LoginPanel({
   defaultEmail = '',
   defaultPassword = '',
   onSubmit,
+  onEdit,
   testAccess,
   className,
 }: LoginPanelProps) {
@@ -66,10 +69,16 @@ export function LoginPanel({
         </div>
         <div className="flex flex-col gap-[18px]">
           <Field label="E-mail" size="md">
-            <TextInput type="email" size="lg" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@escritoriorural.com.br" autoComplete="username" />
+            <TextInput type="email" size="lg" value={email} onChange={(e) => {
+                setEmail(e.target.value);
+                onEdit?.();
+              }} placeholder="nome@escritoriorural.com.br" autoComplete="username" />
           </Field>
           <Field label="Senha" size="md">
-            <PasswordInput value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Sua senha" autoComplete="current-password" />
+            <PasswordInput value={senha} onChange={(e) => {
+                setSenha(e.target.value);
+                onEdit?.();
+              }} placeholder="Sua senha" autoComplete="current-password" />
           </Field>
           {error && <Alert tone="bad">{error}</Alert>}
         </div>
@@ -89,6 +98,7 @@ export function LoginPanel({
                 onClick={() => {
                   setEmail(testAccess.email);
                   setSenha(testAccess.senha);
+                  onEdit?.();
                 }}
               >
                 Preencher acesso de teste

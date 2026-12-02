@@ -126,7 +126,7 @@ export interface RecentEntry {
   id: string;
   tipo: EntryKind;
   desc: string;
-  /** Data já formatada ("28/11"). */
+  /** Data já formatada ("28/11/2026"). */
   data: string;
   cat: string;
   valor: number;

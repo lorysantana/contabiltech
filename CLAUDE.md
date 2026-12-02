@@ -57,11 +57,17 @@ Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `buil
 - Organização igual à do tcgato: `components/ui` (primitivos), `components/blocks` (blocos), stories agrupadas em
   `Fundamentos/`, `Primitivos/` e `Blocos/`; dados de exemplo das stories em `src/mocks/sample.ts`.
 
-## Estado atual (2026-12-01)
+## Estado atual (2026-12-02)
 
-- Web: tokens, fontes, primitivos e blocos de todas as telas do protótipo (login, navegação, painel, tabelas de
-  lançamentos/contas/estoque/movimentações/cadastros, relatórios, modais e formulários) estão no Storybook.
-  Ainda faltam rotas, telas montadas e integração com a API; o app ainda mostra a página provisória.
+- Web: todas as telas do protótipo montadas com os blocos do Storybook (login, painel, lançamentos, contas a pagar,
+  mantimentos, relatórios e cadastros, com modais, toasts e perfis), rodando sobre a API simulada (`npm run dev:mock`).
+  Estrutura: `src/app` (rotas, guards, moldura, modais em `app/dialogs`, toast/modal em `feedback.ts`),
+  `src/screens` (uma tela por arquivo), `src/api` (contrato `routes.ts`, `client.ts`, `hooks.ts`, mock em `api/mock`).
+  Filtros das telas ficam na URL (`?tipo=E&mes=2026-11`). Colunas das tabelas em `components/blocks/Columns.tsx`,
+  compartilhadas com as stories.
+- Contrato da API: `apps/web/src/api/routes.ts` (rotas, perfis e formatos) + `packages/shared` (tipos em `domain.ts`,
+  regras em `rules.ts`, schemas Zod com as mensagens do protótipo em `schemas.ts`, dados do protótipo em
+  `@contabiltech/shared/seed`). A Etapa 2 implementa essas rotas no Hono; o mock é a referência de comportamento.
 - API: só `GET /api/health`; o schema do banco está vazio.
 
 ## Ambiente

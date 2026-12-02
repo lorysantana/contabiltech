@@ -18,6 +18,7 @@ export * from './ui/TextInput';
 export * from './ui/Toast';
 // Blocos
 export * from './blocks/Auth';
+export * from './blocks/Columns';
 export * from './blocks/Dashboard';
 export * from './blocks/constants';
 export * from './blocks/DataTable';

@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "dev": "concurrently -n api,web -c magenta,cyan \"npm run dev -w @contabiltech/api\" \"npm run dev -w @contabiltech/web\"",
+    "dev:mock": "npm run dev:mock -w @contabiltech/web",
     "storybook": "npm run storybook -w @contabiltech/web",
     "build": "npm run build -w @contabiltech/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
