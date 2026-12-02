@@ -46,10 +46,23 @@ Ainda não implementado (Etapa 2).
 
 Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `build` e `test:stories`.
 
+### Design system (Storybook)
+
+- **Protótipo 1:1:** medidas, cores, sombras e fontes copiadas literalmente do protótipo, sem arredondar. Tokens em
+  `apps/web/src/styles/tokens.css`; fontes (Barlow, Barlow Condensed, Material Symbols Outlined) e logos extraídos do
+  bundle do artifact por `node scripts/extract-prototype-assets.mjs <bundle.html>` (gera `assets/` e `styles/fonts.css`).
+- O protótipo não tem reset de `box-sizing`: elementos com largura/altura fixa e padding ou borda são content-box
+  (sidebar 248 + 28 = 276 px, linhas `div` de tabela 56 + 1, inputs 42 + 2). Botões e selects são border-box.
+  Use `box-content` ou some a borda à altura, como já feito nos componentes.
+- Organização igual à do tcgato: `components/ui` (primitivos), `components/blocks` (blocos), stories agrupadas em
+  `Fundamentos/`, `Primitivos/` e `Blocos/`; dados de exemplo das stories em `src/mocks/sample.ts`.
+
 ## Estado atual (2026-12-01)
 
-Só o esqueleto do projeto: a API tem apenas `GET /api/health`, o schema do banco está vazio e o web mostra uma página
-provisória. Nenhuma tela do protótipo foi implementada.
+- Web: tokens, fontes, primitivos e blocos de todas as telas do protótipo (login, navegação, painel, tabelas de
+  lançamentos/contas/estoque/movimentações/cadastros, relatórios, modais e formulários) estão no Storybook.
+  Ainda faltam rotas, telas montadas e integração com a API; o app ainda mostra a página provisória.
+- API: só `GET /api/health`; o schema do banco está vazio.
 
 ## Ambiente
 
