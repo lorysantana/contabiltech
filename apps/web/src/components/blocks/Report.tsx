@@ -17,7 +17,7 @@ export interface CategoryBreakdownProps {
   className?: string;
 }
 
-/** Totais por categoria com a fatia de cada uma e barra proporcional à maior. */
+/** Totais por categoria com a fatia de cada uma e barra proporcional à maior (mínimo de 2%, como no protótipo). */
 export function CategoryBreakdown({ title, items, tone = 'neu', className }: CategoryBreakdownProps) {
   const total = items.reduce((s, c) => s + c.valor, 0) || 1;
   const max = Math.max(1, ...items.map((c) => c.valor));
@@ -33,7 +33,7 @@ export function CategoryBreakdown({ title, items, tone = 'neu', className }: Cat
                 <span className="font-semibold text-ink">{brl(c.valor)}</span> · {Math.round((c.valor / total) * 100)}%
               </span>
             </div>
-            <ProgressBar value={(c.valor / max) * 100} tone={tone} height={8} label={c.nome} />
+            <ProgressBar value={Math.max(2, Math.round((c.valor / max) * 100))} tone={tone} height={8} label={c.nome} />
           </div>
         ))}
       </div>

@@ -37,3 +37,49 @@ export function initials(name: string) {
     .join('')
     .toUpperCase();
 }
+
+const DIAS_SEMANA = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+
+/** "2026-11-30" → "Segunda-feira, 30 de novembro de 2026" (data do cabeçalho). */
+export function dataExtenso(iso: string) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dia = DIAS_SEMANA[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${dia}, ${d} de ${MESES[m - 1].toLowerCase()} de ${y}`;
+}
+
+/** "2026-11" → "Novembro de 2026". */
+export function mesLabel(ym: string) {
+  return `${MESES[Number(ym.slice(5, 7)) - 1]} de ${ym.slice(0, 4)}`;
+}
+
+/** "2026-11" → "novembro". */
+export function mesNome(ym: string) {
+  return MESES[Number(ym.slice(5, 7)) - 1].toLowerCase();
+}
+
+
+/** Máscara do campo de valor: só dígitos, vira "1.250,00" enquanto digita. */
+export function maskMoney(s: string) {
+  const d = s.replace(/\D/g, '').replace(/^0+/, '');
+  return d ? NUM.format(Number.parseInt(d, 10) / 100) : '';
+}
+
+/** "1.250,00" → 125000 centavos (0 se vazio). */
+export function unmaskMoney(s: string) {
+  return Number.parseInt(s.replace(/\D/g, ''), 10) || 0;
+}
+
+/** 125000 → "1.250,00", para preencher o campo de valor. */
+export function moneyField(cents: number) {
+  return NUM.format(cents / 100);
+}
+
+/** Só dígitos (quantidade e mínimo). */
+export function digits(s: string) {
+  return s.replace(/\D/g, '');
+}
+
+/** Plural simples: plural(1, 'dia', 'dias'). */
+export function plural(n: number, one: string, many: string) {
+  return n === 1 ? one : many;
+}

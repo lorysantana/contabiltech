@@ -1,3 +1,4 @@
+import type { Situacao } from '@contabiltech/shared';
 import type { EntryKind, Status, Tone } from './types';
 
 /** Fundo suave + texto de cada tom (badges, ícones de lançamento). Classes por extenso para o Tailwind. */
@@ -36,3 +37,22 @@ export function stockStatus(qtd: number, min: number): Status {
 export function stockPercent(qtd: number, min: number) {
   return Math.max(4, Math.min(100, Math.round((qtd / Math.max(min * 2, 1)) * 100)));
 }
+
+/** Situação de uma conta a pagar (contaSt do protótipo, RN05). */
+export function billStatus(c: { situacao: Situacao; dias: number }): Status {
+  switch (c.situacao) {
+    case 'paga':
+      return { label: 'Paga', tone: 'ok' };
+    case 'vencida':
+      return { label: `Vencida há ${-c.dias} ${-c.dias === 1 ? 'dia' : 'dias'}`, tone: 'bad' };
+    case 'vence_hoje':
+      return { label: 'Vence hoje', tone: 'warn' };
+    case 'vence_em_breve':
+      return { label: `Vence em ${c.dias} ${c.dias === 1 ? 'dia' : 'dias'}`, tone: 'warn' };
+    default:
+      return { label: 'Em aberto', tone: 'info' };
+  }
+}
+
+/** Cor do badge de cada perfil (cadastro de usuários). */
+export const PERFIL_TONE = { Administrador: 'info', Financeiro: 'ok', Colaborador: 'neu' } as const satisfies Record<string, Tone>;

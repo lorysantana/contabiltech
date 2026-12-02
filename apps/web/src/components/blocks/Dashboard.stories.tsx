@@ -12,7 +12,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const bills = BILLS.filter((b) => b.status.tone !== 'ok').slice(0, 5);
-const recent = ENTRIES.slice(0, 6).map((l) => ({ ...l, data: l.data.slice(0, 5) }));
+const recent = ENTRIES.slice(0, 6);
 const low = ITENS.filter((i) => i.qtd <= i.min);
 
 export const Indicadores: Story = {
