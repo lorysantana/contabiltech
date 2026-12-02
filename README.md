@@ -18,10 +18,11 @@ Node 22.12 ou mais novo.
 | --- | --- |
 | `npm install` | Instala as dependências de todos os pacotes |
 | `npm run dev` | API (:3000) + web (:5173, com proxy de `/api`) |
+| `npm run dev:mock` | Só o web, com a API simulada em memória (dados do protótipo; login `marta@escritoriorural.com.br` / `erm@2026`) |
 | `npm run storybook` | Biblioteca de componentes em http://localhost:6006 |
 | `npm run typecheck` | Tipos dos três pacotes |
 | `npm run lint` | oxlint |
-| `npm test` | Vitest da API e do shared |
+| `npm test` | Vitest da API, do shared e do mock do web (regras de negócio) |
 | `npm run test:stories` | Renderiza cada story no Chromium como teste (requer `npx playwright install chromium`) |
 | `npm run build` | Build de produção do web |
 | `npm run db:generate` | Gera a migração SQL a partir de `apps/api/src/db/schema.ts` |
@@ -31,3 +32,35 @@ Node 22.12 ou mais novo.
 ## Configuração
 
 Copie `apps/api/.env.example` para `apps/api/.env`. Sem nada preenchido, a API usa um PGlite local em `apps/api/.data`.
+
+## Frontend e API simulada
+
+As telas não chamam rotas direto: usam os hooks de `apps/web/src/api/hooks.ts`, que chamam a interface `Api`
+(`api/client.ts`). Cada método vira uma rota da tabela `api/routes.ts`, o contrato da API da Etapa 2. O transporte
+é escolhido em `api/index.ts`:
+
+- `npm run dev:mock`: servidor em memória (`api/mock`) que implementa todas as rotas com as regras RN01 a RN08, os
+  perfis de acesso e os mesmos status e mensagens de erro. Os dados (`@contabiltech/shared/seed`) voltam ao estado
+  inicial ao recarregar; só a sessão fica no `localStorage`. "Hoje" é 30/11/2026, como no protótipo.
+- `npm run dev` e produção: `fetch` em `/api` com cookie de sessão. O mock fica fora do build de produção.
+
+Tipos de entrada e resposta ficam em `packages/shared/src/domain.ts`, as regras puras em `rules.ts` e a validação
+(com as mensagens do protótipo) em `schemas.ts`, para a API reaproveitar.
+
+### Rotas
+
+Todas sob `/api`; erros em `{ "error": { "code", "message" } }`. Detalhes de corpo e resposta em `apps/web/src/api/routes.ts`.
+
+| Rota | Perfis |
+| --- | --- |
+| `POST /auth/login` · `POST /auth/logout` | público |
+| `GET /sessao` · `GET /painel` | todos |
+| `GET /lancamentos?tipo&mes&cat&q` · `GET /lancamentos/:id` · `POST /lancamentos` · `PUT /lancamentos/:id` | todos |
+| `DELETE /lancamentos/:id` | Administrador, Financeiro |
+| `GET /contas?situacao` · `POST /contas` · `PUT`/`DELETE /contas/:id` · `POST /contas/:id/pagamento` | Administrador, Financeiro |
+| `GET /mantimentos` · `POST /mantimentos` · `PUT /mantimentos/:id` · `GET`/`POST /mantimentos/movimentacoes` | todos |
+| `DELETE /mantimentos/:id` | Administrador, Financeiro |
+| `GET /relatorios/mensal?mes` · `GET /relatorios/mensal.pdf?mes` · `GET /relatorios/mensal.csv?mes` | Administrador, Financeiro |
+| `GET /categorias` · `GET /fornecedores` | todos |
+| `POST`/`PUT`/`DELETE` em `/categorias` e `/fornecedores` | Administrador, Financeiro |
+| `GET`/`POST`/`PUT`/`DELETE /usuarios` | Administrador |
