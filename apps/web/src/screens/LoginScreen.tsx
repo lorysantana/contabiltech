@@ -25,7 +25,15 @@ export function LoginScreen() {
 
   return (
     <div className="flex h-screen bg-app">
-      <LoginPanel className="flex-1" error={error} onSubmit={submit} onEdit={() => setError('')} testAccess={IS_MOCK ? TEST_ACCESS : undefined} />
+      <LoginPanel
+        className="flex-1"
+        error={error}
+        onSubmit={submit}
+        onEdit={() => setError('')}
+        testAccess={IS_MOCK ? TEST_ACCESS : undefined}
+        // Personagem do protótipo: fora do mock, o aviso não cita nome.
+        adminName={IS_MOCK ? 'Marta Oliveira' : undefined}
+      />
     </div>
   );
 }

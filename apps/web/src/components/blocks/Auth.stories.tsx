@@ -23,7 +23,7 @@ export const ComErro: Story = {
 
 export const EsqueciASenha: Story = {
   name: 'LoginPanel · esqueci a senha',
-  render: () => <LoginPanel className={box} defaultShowReset onSubmit={fn()} />,
+  render: () => <LoginPanel className={box} defaultShowReset adminName="Marta Oliveira" onSubmit={fn()} />,
 };
 
 export const TrocarSenha: Story = {
