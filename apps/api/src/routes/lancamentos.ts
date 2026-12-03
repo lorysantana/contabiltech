@@ -1,5 +1,5 @@
 import { lancamentoSchema, podeFinanceiro, type NovoLancamento } from '@contabiltech/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { exigePerfil, exigeSessao, type AuthEnv } from '../auth/middleware.ts';
@@ -41,9 +41,11 @@ export function lancamentosRoutes(deps: Deps) {
       const { tipo, mes, cat, q } = c.req.valid('query');
       const lista = await listarLancamentos(
         db,
-        tipo ? eq(lancamentos.tipo, tipo) : undefined,
-        mes ? noMes(lancamentos.data, mes) : undefined,
-        cat ? eq(lancamentos.categoriaId, cat) : undefined,
+        and(
+          tipo ? eq(lancamentos.tipo, tipo) : undefined,
+          mes ? noMes(lancamentos.data, mes) : undefined,
+          cat ? eq(lancamentos.categoriaId, cat) : undefined,
+        ),
       );
       // A busca fica no JS: no Postgres, ignorar maiúsculas acentuadas depende do locale do banco.
       const busca = q?.toLowerCase();

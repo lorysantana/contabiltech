@@ -1,5 +1,5 @@
-import { credenciaisSchema, mesesComMovimento, trocaSenhaSchema, type Sessao } from '@contabiltech/shared';
-import { eq, min } from 'drizzle-orm';
+import { credenciaisSchema, trocaSenhaSchema, type Sessao } from '@contabiltech/shared';
+import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { exigeSessao, type AuthEnv } from '../auth/middleware.ts';
 import { confereSenha, hashSenha } from '../auth/senha.ts';
@@ -7,7 +7,8 @@ import { abrirSessao, fecharSessao, type UsuarioDb } from '../auth/sessao.ts';
 import { usuarioView } from '../auth/usuarios.ts';
 import type { Deps } from '../context.ts';
 import { hojeEmSaoPaulo } from '../datas.ts';
-import { lancamentos, usuarios } from '../db/schema.ts';
+import { listarMeses } from '../db/consultas.ts';
+import { usuarios } from '../db/schema.ts';
 import { fail, validate } from '../http.ts';
 
 /** Comparado quando o e-mail não existe, para o tempo de resposta não revelar quem tem cadastro. */
@@ -19,11 +20,10 @@ export function authRoutes(deps: Deps) {
 
   async function sessao(u: UsuarioDb): Promise<Sessao> {
     const hoje = hojeEmSaoPaulo(deps.now());
-    const [{ primeira }] = await db.select({ primeira: min(lancamentos.data) }).from(lancamentos);
     return {
       usuario: usuarioView(u),
       hoje,
-      meses: mesesComMovimento(primeira, hoje),
+      meses: await listarMeses(db, hoje),
       trocarSenha: u.trocarSenha,
     };
   }
