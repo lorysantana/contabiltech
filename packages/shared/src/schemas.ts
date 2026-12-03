@@ -16,6 +16,9 @@ const data = (msg: string) => z.string().refine(dataValida, msg);
 /** Maior valor da coluna `integer` do banco, em centavos (R$ 21.474.836,47). */
 const MAX_CENTAVOS = 2_147_483_647;
 const centavos = (msg: string) => z.number({ error: msg }).int(msg).positive(msg).max(MAX_CENTAVOS, 'O valor é alto demais.');
+/** Limite folgado para o estoque, longe do máximo da coluna do banco mesmo depois de muitas compras. */
+const MAX_QTD = 1_000_000;
+const QTD_ALTA = 'A quantidade é alta demais.';
 const texto = z.string().trim();
 
 export const credenciaisSchema = z.object({
@@ -62,11 +65,11 @@ export const pagamentoSchema = z.object({
 export const movimentacaoSchema = z.object({
   item: z.string().min(1, 'Escolha o item.'),
   tipo,
-  qtd: z.number({ error: 'Informe a quantidade.' }).int('Informe a quantidade.').positive('Informe a quantidade.'),
+  qtd: z.number({ error: 'Informe a quantidade.' }).int('Informe a quantidade.').positive('Informe a quantidade.').max(MAX_QTD, QTD_ALTA),
   data: data('Informe a data.'),
   obs: z.string(),
   caixa: z.boolean(),
-  valor: z.number().int().min(0),
+  valor: z.number().int().min(0).max(MAX_CENTAVOS, 'O valor é alto demais.'),
   forma: z.string(),
 });
 
@@ -74,8 +77,8 @@ export const itemSchema = z.object({
   nome: texto.min(1, 'Informe o nome do item.'),
   grupo: z.enum(GRUPOS_ITEM),
   un: texto.min(1, 'Informe a unidade.'),
-  min: z.number({ error: 'Informe o mínimo.' }).int('Informe o mínimo.').min(0, 'Informe o mínimo.'),
-  qtd: z.number().int().min(0).optional(),
+  min: z.number({ error: 'Informe o mínimo.' }).int('Informe o mínimo.').min(0, 'Informe o mínimo.').max(MAX_QTD, QTD_ALTA),
+  qtd: z.number().int().min(0).max(MAX_QTD, QTD_ALTA).optional(),
 });
 
 export const categoriaSchema = z.object({
