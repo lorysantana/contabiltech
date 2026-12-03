@@ -71,15 +71,16 @@ export const ROUTES = {
   // Cadastros (RN02, RN08) -----------------------------------------------------------------
   categoriasListar: { method: 'GET', path: '/api/categorias', perfis: TODOS, doc: '→ CategoriaView[] (com uso).' },
   categoriaCriar: { method: 'POST', path: '/api/categorias', perfis: FIN, doc: 'NovaCategoria → Categoria.' },
-  categoriaAtualizar: { method: 'PUT', path: '/api/categorias/:id', perfis: FIN, doc: 'NovaCategoria → Categoria. 404.' },
-  categoriaExcluir: { method: 'DELETE', path: '/api/categorias/:id', perfis: FIN, doc: '→ 204. 409 in_use se usada em lançamentos ou contas.' },
+  categoriaAtualizar: { method: 'PUT', path: '/api/categorias/:id', perfis: FIN, doc: 'NovaCategoria → Categoria. 404; 409 in_use ao mudar o tipo de uma categoria em uso.' },
+  categoriaExcluir: { method: 'DELETE', path: '/api/categorias/:id', perfis: FIN, doc: '→ 204. 409 in_use se usada em lançamentos ou contas, ou se for a das compras de mantimentos.' },
   fornecedoresListar: { method: 'GET', path: '/api/fornecedores', perfis: TODOS, doc: '→ FornecedorView[] (com uso).' },
   fornecedorCriar: { method: 'POST', path: '/api/fornecedores', perfis: FIN, doc: 'NovoFornecedor → Fornecedor.' },
   fornecedorAtualizar: { method: 'PUT', path: '/api/fornecedores/:id', perfis: FIN, doc: 'NovoFornecedor → Fornecedor. 404.' },
   fornecedorExcluir: { method: 'DELETE', path: '/api/fornecedores/:id', perfis: FIN, doc: '→ 204. 409 in_use se usado em lançamentos ou contas.' },
   usuariosListar: { method: 'GET', path: '/api/usuarios', perfis: ADMIN, doc: '→ Usuario[].' },
-  usuarioCriar: { method: 'POST', path: '/api/usuarios', perfis: ADMIN, doc: 'NovoUsuario → Usuario; a API gera a senha provisória e envia o convite. 409 e-mail já cadastrado.' },
-  usuarioAtualizar: { method: 'PUT', path: '/api/usuarios/:id', perfis: ADMIN, doc: 'NovoUsuario → Usuario. 404; 409 e-mail já cadastrado.' },
+  usuarioCriar: { method: 'POST', path: '/api/usuarios', perfis: ADMIN, doc: 'NovoUsuario → SenhaProvisoria: a API gera a senha, que só aparece nesta resposta, e o usuário a troca ao entrar. 409 e-mail já cadastrado.' },
+  usuarioSenha: { method: 'POST', path: '/api/usuarios/:id/senha', perfis: ADMIN, doc: '→ SenhaProvisoria: gera outra senha provisória e encerra as sessões do usuário. 404; 409 para o próprio usuário.' },
+  usuarioAtualizar: { method: 'PUT', path: '/api/usuarios/:id', perfis: ADMIN, doc: 'NovoUsuario → Usuario. 404; 409 e-mail já cadastrado ou ao mudar o próprio perfil.' },
   usuarioExcluir: { method: 'DELETE', path: '/api/usuarios/:id', perfis: ADMIN, doc: '→ 204. 409 ao excluir o próprio usuário.' },
 } as const satisfies Record<string, RouteSpec>;
 

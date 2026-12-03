@@ -29,9 +29,11 @@ import {
   type RelatorioMensal,
   type ResultadoMovimentacao,
   type ResultadoPagamento,
+  type SenhaProvisoria,
   type Sessao,
   type Tipo,
   type TotalCategoria,
+  type Usuario,
 } from '@contabiltech/shared';
 import { CATEGORIA_MANTIMENTOS, SENHA_TESTE } from '@contabiltech/shared/seed';
 import type { RouteKey } from '../routes';
@@ -42,7 +44,7 @@ const sessao = (db: Db, userId: string): Sessao => ({
   usuario: found(db.usuarios, userId, 'Usuário'),
   hoje: db.hoje,
   meses: db.meses(),
-  trocarSenha: false,
+  trocarSenha: db.provisorias.has(userId),
 });
 
 const senhaDe = (db: Db, userId: string) => db.senhas.get(userId) ?? SENHA_TESTE;
@@ -75,6 +77,7 @@ const auth = {
     const t = parse(trocaSenhaSchema, body);
     if (t.atual !== senhaDe(db, user.id)) fail(400, 'invalid_input', 'A senha atual está incorreta.');
     db.senhas.set(user.id, t.nova);
+    db.provisorias.delete(user.id);
     return sessao(db, user.id);
   },
   sessao: ({ db, user }: Ctx) => sessao(db, user.id),
@@ -314,12 +317,15 @@ const cadastros = {
     return c;
   },
   categoriaAtualizar: ({ db, params, body }: Ctx) => {
-    const c = { ...found(db.categorias, params.id, 'Categoria'), ...parse(categoriaSchema, body) };
+    const atual = found(db.categorias, params.id, 'Categoria');
+    const c = { ...atual, ...parse(categoriaSchema, body) };
+    if (c.tipo !== atual.tipo && (c.id === CATEGORIA_MANTIMENTOS || db.uso('cat', c.id).emUso)) fail(409, 'in_use', 'Categoria em uso — o tipo não pode ser alterado.');
     db.categorias = db.categorias.map((x) => (x.id === c.id ? c : x));
     return c;
   },
   categoriaExcluir: ({ db, params }: Ctx) => {
     const c = found(db.categorias, params.id, 'Categoria');
+    if (c.id === CATEGORIA_MANTIMENTOS) fail(409, 'in_use', 'Categoria usada nas compras de mantimentos — não pode ser excluída.');
     if (db.uso('cat', c.id).emUso) fail(409, 'in_use', 'Categoria em uso em lançamentos — não pode ser excluída.');
     db.categorias = db.categorias.filter((x) => x.id !== c.id);
   },
@@ -345,11 +351,12 @@ const cadastros = {
     emailLivre(db, input.email);
     const u = { ...input, id: db.nid('u') };
     db.usuarios = [...db.usuarios, u];
-    return u;
+    return senhaProvisoria(db, u);
   },
-  usuarioAtualizar: ({ db, params, body }: Ctx) => {
+  usuarioAtualizar: ({ db, params, body, user }: Ctx) => {
     const atual = found(db.usuarios, params.id, 'Usuário');
     const input = parse(usuarioSchema, body);
+    if (atual.id === user.id && input.perfil !== atual.perfil) fail(409, 'conflict', 'Você não pode mudar o próprio perfil.');
     emailLivre(db, input.email, atual.id);
     const u = { ...atual, ...input };
     db.usuarios = db.usuarios.map((x) => (x.id === u.id ? u : x));
@@ -360,7 +367,19 @@ const cadastros = {
     if (u.id === user.id) fail(409, 'conflict', 'Você não pode excluir o próprio usuário.');
     db.usuarios = db.usuarios.filter((x) => x.id !== u.id);
   },
+  usuarioSenha: ({ db, params, user }: Ctx) => {
+    const u = found(db.usuarios, params.id, 'Usuário');
+    if (u.id === user.id) fail(409, 'conflict', 'Você não pode gerar uma senha provisória para o próprio usuário.');
+    return senhaProvisoria(db, u);
+  },
 } satisfies Partial<Record<RouteKey, Handler>>;
+
+function senhaProvisoria(db: Db, usuario: Usuario): SenhaProvisoria {
+  const senha = `provisoria-${Math.random().toString(36).slice(2, 8)}`;
+  db.senhas.set(usuario.id, senha);
+  db.provisorias.add(usuario.id);
+  return { usuario, senhaProvisoria: senha };
+}
 
 function emailLivre(db: Db, email: string, exceto?: string) {
   if (db.usuarios.some((u) => u.id !== exceto && u.email.toLowerCase() === email.toLowerCase())) fail(409, 'conflict', 'Este e-mail já está cadastrado.');

@@ -30,6 +30,7 @@ import type {
   RelatorioMensal,
   ResultadoMovimentacao,
   ResultadoPagamento,
+  SenhaProvisoria,
   Sessao,
   TrocaSenha,
   Usuario,
@@ -83,7 +84,11 @@ export interface Api {
   };
   categorias: Crud<Categoria, CategoriaView, NovaCategoria>;
   fornecedores: Crud<Fornecedor, FornecedorView, NovoFornecedor>;
-  usuarios: Crud<Usuario, Usuario, NovoUsuario>;
+  usuarios: Omit<Crud<Usuario, Usuario, NovoUsuario>, 'criar'> & {
+    criar(input: NovoUsuario): Promise<SenhaProvisoria>;
+    /** Gera outra senha provisória ("Esqueci minha senha"). */
+    gerarSenha(id: string): Promise<SenhaProvisoria>;
+  };
 }
 
 export function createApi(transport: Transport): Api {
@@ -161,6 +166,7 @@ export function createApi(transport: Transport): Api {
       criar: (body) => call('usuarioCriar', { body }),
       atualizar: (v, body) => call('usuarioAtualizar', { ...id(v), body }),
       excluir: (v) => call('usuarioExcluir', id(v)),
+      gerarSenha: (v) => call('usuarioSenha', id(v)),
     },
   };
 }

@@ -36,6 +36,6 @@ export function parse<T>(schema: ZodType<T>, body: unknown): T {
 /** Busca por id ou responde 404. */
 export function found<T extends { id: string }>(list: T[], id: string, what: string): T {
   const x = list.find((v) => v.id === id);
-  if (!x) fail(404, 'not_found', `${what} não encontrado.`);
+  if (!x) fail(404, 'not_found', `${what} não ${what.endsWith('a') ? 'encontrada' : 'encontrado'}.`);
   return x;
 }

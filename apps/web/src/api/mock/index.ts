@@ -81,6 +81,7 @@ export function createMockTransport({ data = seed(), hoje = HOJE, session = brow
       if (spec.perfis !== 'publica') {
         if (!user) fail(401, 'unauthorized', 'Sua sessão expirou. Entre de novo.');
         if (!(spec.perfis as readonly string[]).includes(user.perfil)) fail(403, 'forbidden', 'Seu perfil não tem acesso a esta ação.');
+        if (db.provisorias.has(user.id) && match.r.key !== 'sessao' && match.r.key !== 'trocarSenha') fail(403, 'trocar_senha', 'Troque a senha provisória para continuar.');
       }
 
       const out = handlers[match.r.key]({ db, session, user: user!, params, query, body: body === undefined ? undefined : structuredClone(body) });

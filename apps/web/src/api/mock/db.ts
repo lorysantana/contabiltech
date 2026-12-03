@@ -28,6 +28,8 @@ export class Db {
   movimentacoes: Movimentacao[];
   /** Senhas trocadas, por id do usuário; os demais usam a senha de teste. */
   readonly senhas = new Map<string, string>();
+  /** Ids de quem está com senha provisória. */
+  readonly provisorias = new Set<string>();
   readonly hoje: string;
   readonly saldoInicial: number;
   private seq: number;

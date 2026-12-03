@@ -172,6 +172,12 @@ export interface Sessao {
   trocarSenha: boolean;
 }
 
+/** Usuário criado ou com a senha redefinida. A senha só aparece nesta resposta: o banco guarda o hash. */
+export interface SenhaProvisoria {
+  usuario: Usuario;
+  senhaProvisoria: string;
+}
+
 /** Lançamento com os nomes de categoria e fornecedor já resolvidos. */
 export interface LancamentoView extends Lancamento {
   catNome: string;
