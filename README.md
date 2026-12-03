@@ -6,11 +6,22 @@ Monorepo (npm workspaces) com frontend e backend no mesmo domínio:
 - `apps/api`: API Hono 4 sob `/api`, Drizzle ORM + Zod 4, banco Neon (produção) ou PGlite (dev e testes, sem instalar nada);
 - `packages/shared`: código compartilhado entre web e API.
 
-Implantação pensada para a Vercel (`npm run vercel-build` gera `.vercel/output` com o site e a função da API).
+Para rodar no computador, veja [Primeiros passos](#primeiros-passos). Para publicar, veja [Implantação](#implantação-gratuita).
 
 ## Requisitos
 
 Node 22.12 ou mais novo.
+
+## Primeiros passos
+
+```
+npm install
+npm run db:seed
+npm run dev
+```
+
+Abra http://localhost:5173 e entre com `marta@escritoriorural.com.br` / `erm@2026`. Não é preciso instalar banco nem criar
+`.env`: sem configuração, a API usa um Postgres local (PGlite) gravado em `apps/api/.data`.
 
 ## Comandos (na raiz)
 
@@ -29,12 +40,19 @@ Node 22.12 ou mais novo.
 | `npm run db:migrate` | Aplica as migrações no banco de `DATABASE_URL` |
 | `npm run db:seed` | Apaga o banco local e carrega os dados do protótipo e os usuários de exemplo (só PGlite) |
 | `npm run db:admin -- "Nome" email` | Cria um Administrador no banco de `DATABASE_URL` e mostra a senha provisória no terminal |
+| `npm run env:pull` | Baixa as variáveis de Development da Vercel para `apps/api/.env` (exige `vercel login` e `vercel link`) |
 | `npm run vercel-build` | Gera `.vercel/output` (site + função da API empacotada com esbuild) |
 
 ## Configuração
 
-Copie `apps/api/.env.example` para `apps/api/.env`. Sem nada preenchido, a API usa um PGlite local em `apps/api/.data`.
-Em produção, `DATABASE_URL` (Neon) e `JWT_SECRET` (32 caracteres ou mais) são obrigatórios.
+No dev, tudo tem valor padrão. Para mudar algo, copie `apps/api/.env.example` para `apps/api/.env` (nunca vai para o git).
+
+| Variável | Para que serve | Dev (padrão) | Produção |
+| --- | --- | --- | --- |
+| `DATABASE_URL` | Banco: `pglite://<pasta>` ou a URL do Neon | `pglite://.data/dev` | obrigatória, do Neon |
+| `JWT_SECRET` | Assina o token de sessão (32 caracteres ou mais) | valor fixo, público no código | obrigatória, própria |
+| `APP_URL` | Endereço do app: origem aceita nas gravações e cookie `Secure` com https | `http://localhost:5173` | obrigatória, `https://<domínio>` |
+| `PORT` | Porta da API local | `3000` | não usa |
 
 ### Banco de dados
 
@@ -59,8 +77,8 @@ Login com e-mail e senha (RN01), sem cadastro aberto. A sessão é um JWT em coo
   aparece só no terminal, uma única vez, e o sistema obriga a trocá-la no primeiro acesso.
 - Pare o `npm run dev` antes de rodar os comandos `db:*` no banco local: o PGlite aceita um processo por vez.
 - O `db:seed` apaga todos os usuários, inclusive os criados com `db:admin`; rode o `db:admin` de novo depois dele.
-- Os demais usuários são criados pelo Administrador (`POST /usuarios`). A senha provisória volta só nessa resposta;
-  se ela se perder ou o usuário esquecer a senha, `POST /usuarios/:id/senha` gera outra.
+- Os demais usuários são criados pelo Administrador em Cadastros · Usuários. A senha provisória aparece uma única vez,
+  para ser entregue pessoalmente. Se ela se perder ou o usuário esquecer a senha, o botão "Gerar nova senha" cria outra.
 - Excluir um usuário corta o acesso na hora, e trocar a senha encerra as outras sessões dele.
 
 Nos testes da API, `setup()` de `apps/api/src/testing.ts` abre um PGlite em memória já migrado e com os dados do
@@ -69,7 +87,7 @@ protótipo, com o relógio parado em 30/11/2026 e um "navegador" que guarda os c
 ## Frontend e API simulada
 
 As telas não chamam rotas direto: usam os hooks de `apps/web/src/api/hooks.ts`, que chamam a interface `Api`
-(`api/client.ts`). Cada método vira uma rota da tabela `api/routes.ts`, o contrato da API da Etapa 2. O transporte
+(`api/client.ts`). Cada método vira uma rota da tabela `api/routes.ts`, o contrato que a API e o mock implementam. O transporte
 é escolhido em `api/index.ts`:
 
 - `npm run dev:mock`: servidor em memória (`api/mock`) que implementa todas as rotas com as regras RN01 a RN08, os
@@ -78,7 +96,7 @@ As telas não chamam rotas direto: usam os hooks de `apps/web/src/api/hooks.ts`,
 - `npm run dev` e produção: `fetch` em `/api` com cookie de sessão. O mock fica fora do build de produção.
 
 Tipos de entrada e resposta ficam em `packages/shared/src/domain.ts`, as regras puras em `rules.ts` e a validação
-(com as mensagens do protótipo) em `schemas.ts`, para a API reaproveitar.
+(com as mensagens do protótipo) em `schemas.ts`; a tela, o mock e a API usam os mesmos.
 
 ### Exportação do relatório
 
@@ -103,3 +121,34 @@ Todas sob `/api`; erros em `{ "error": { "code", "message" } }`. Detalhes de cor
 | `GET /categorias` · `GET /fornecedores` | todos |
 | `POST`/`PUT`/`DELETE` em `/categorias` e `/fornecedores` | Administrador, Financeiro |
 | `GET`/`POST`/`PUT`/`DELETE /usuarios` · `POST /usuarios/:id/senha` | Administrador |
+
+## Implantação (gratuita)
+
+Site e API na Vercel (função em São Paulo, `gru1`) e banco no Neon (São Paulo, `sa-east-1`). Ainda não publicado: os passos
+abaixo são as issues #16 a #20.
+
+> Segredos (URL do banco, `JWT_SECRET`, senhas) vão direto para o painel da Vercel ou ficam no seu terminal. Nunca no
+> repositório, em issues ou em conversas.
+
+1. **Vercel** (plano Hobby): importe o repositório com Framework Preset "Other" e a raiz como diretório (o `vercel.json` já
+   define instalação e build). Não crie `NODE_ENV`: a função já roda como produção. Anote o domínio. A API dá erro até o
+   passo 6, por falta das variáveis.
+2. **Neon**: crie o projeto em AWS São Paulo (`sa-east-1`) e copie a connection string (`postgresql://...`).
+3. **Variáveis na Vercel** (Settings → Environment Variables), sem marcar Preview:
+   - Production: `DATABASE_URL` (Neon), `JWT_SECRET` e `APP_URL` (`https://<domínio>`, sem barra no fim);
+   - Development: outro `JWT_SECRET` e `APP_URL=http://localhost:5173`. **Sem** `DATABASE_URL`, para o dev nunca gravar no
+     banco de produção.
+
+   Para gerar cada `JWT_SECRET`: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
+4. **Computador:** `npx vercel@latest login`, `npx vercel@latest link` e `npm run env:pull`. O `link` acrescenta `.env*` ao
+   `.gitignore`, o que esconderia o `.env.example`: desfaça essa linha.
+5. **Banco de produção:** acrescente a `DATABASE_URL` do Neon ao `apps/api/.env`, rode `npm run db:migrate` e
+   `npm run db:admin -- "Nome Completo" email@exemplo.com`, e anote a senha provisória. Depois, **apague a linha da
+   `DATABASE_URL` à mão**: o `env:pull` não a remove, porque a CLI da Vercel mantém as variáveis que só existem no arquivo local.
+6. **Publicar:** Deployments → Redeploy, para a função ler as variáveis. Depois, cada merge na `main` publica sozinho. Para
+   conferir: `/api/sessao` responde 401 sem login, e o cabeçalho `x-vercel-id` começa com `gru1::gru1`.
+
+Quando uma mudança trouxer migração nova, repita o passo 5 (só o `db:migrate`) antes do merge: o deploy não migra o banco.
+
+**Se a API der erro 500:** `npx vercel@latest logs -e production --since 15m` mostra a mensagem. O build já falha se o pacote
+da função importar algum pacote que não vai junto (a função roda sem `node_modules`).

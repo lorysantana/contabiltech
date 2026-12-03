@@ -1,6 +1,6 @@
 /*
- * Servidor em memória que responde às rotas de `routes.ts`, usado com `npm run dev:mock` enquanto a
- * API da Etapa 2 não existe. Casa método e caminho como um roteador HTTP, exige sessão e perfil
+ * Servidor em memória que responde às rotas de `routes.ts`, usado com `npm run dev:mock` para ver
+ * as telas sem a API. Casa método e caminho como um roteador HTTP, exige sessão e perfil
  * conforme o contrato e devolve cópias dos dados (nada da tela altera o "banco" sem uma rota).
  * Os dados voltam ao estado inicial ao recarregar a página; só a sessão fica no localStorage.
  */
