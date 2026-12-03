@@ -4,6 +4,7 @@
 // - .vercel/output/config.json: /api/* vai para a função; o resto cai no index.html (SPA).
 import { execSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { isBuiltin } from 'node:module';
 import { build } from 'esbuild';
 
 const OUT = '.vercel/output';
@@ -33,11 +34,11 @@ await build({
 });
 
 // A função sobe sem node_modules: um `import ... from 'pacote'` estático que sobrar no pacote derruba
-// a função ao carregar. Só os módulos nativos do Node podem ser importados assim.
+// a função ao carregar. Só os módulos nativos do Node (com ou sem `node:`) podem ser importados assim.
 const bundle = readFileSync(`${FUNC}/index.mjs`, 'utf8');
 const staticImports = [...bundle.matchAll(/^import\s[^;]*?from\s*["']([^"']+)["']/gm)]
   .map((m) => m[1])
-  .filter((spec) => !spec.startsWith('node:'));
+  .filter((spec) => !isBuiltin(spec));
 if (staticImports.length) {
   throw new Error(`A função importa pacotes que não vão para a Vercel: ${[...new Set(staticImports)].join(', ')}`);
 }
