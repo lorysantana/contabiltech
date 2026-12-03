@@ -3,7 +3,7 @@ import { seed } from '@contabiltech/shared/seed';
 import { afterEach, describe, expect, test } from 'vitest';
 import { criarUsuario } from '../auth/usuarios.ts';
 import { contasPagar } from '../db/schema.ts';
-import { setup, type TestEnv } from '../testing.ts';
+import { erro, setup, type TestEnv } from '../testing.ts';
 
 const email = (nome: string) => `${nome}@escritoriorural.com.br`;
 
@@ -18,11 +18,6 @@ async function como(nome = 'carlos') {
   const e = (env = await setup());
   expect((await e.entrar(email(nome))).status).toBe(200);
   return e;
-}
-
-/** Status e erro da resposta, para comparar numa linha só. */
-async function erro(res: { status: number; json(): Promise<{ error: { code: string; message: string } }> }) {
-  return { status: res.status, ...(await res.json()).error };
 }
 
 describe('acesso (RN01)', () => {

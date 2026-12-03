@@ -18,6 +18,11 @@ export const ORIGIN = { Origin: APP_URL };
 // oxlint-disable-next-line typescript/no-explicit-any
 export type TestResponse = Omit<Response, 'json'> & { json(): Promise<any> };
 
+/** Status e erro de uma resposta, para comparar numa linha só. */
+export async function erro(res: TestResponse): Promise<{ status: number; code: string; message: string }> {
+  return { status: res.status, ...(await res.json()).error };
+}
+
 export interface SetupOptions {
   /** Instante atual. Padrão: o "hoje" do protótipo, 30/11/2026, ao meio-dia em São Paulo. */
   now?: string;
