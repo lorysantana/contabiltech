@@ -51,6 +51,14 @@ describe('sessão (RN01)', () => {
     expect(await api.auth.sessao()).toBeNull();
   });
 
+  test('trocar a senha exige a atual e passa a valer no login', async () => {
+    const api = await as();
+    expect(await error(api.auth.trocarSenha({ atual: 'errada', nova: 'nova-senha-1' }))).toMatchObject({ status: 400, message: 'A senha atual está incorreta.' });
+    expect(await api.auth.trocarSenha({ atual: SENHA, nova: 'nova-senha-1' })).toMatchObject({ trocarSenha: false });
+    expect(await error(api.auth.entrar({ email: 'marta@escritoriorural.com.br', senha: SENHA }))).toMatchObject({ status: 401 });
+    await api.auth.entrar({ email: 'marta@escritoriorural.com.br', senha: 'nova-senha-1' });
+  });
+
   test('Colaborador não acessa contas nem exclui lançamentos, mas lança', async () => {
     const api = await as('ana@escritoriorural.com.br');
     expect(await error(api.contas.listar('aberto'))).toMatchObject({ status: 403, code: 'forbidden' });

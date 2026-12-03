@@ -41,6 +41,17 @@ export function useSignIn() {
   });
 }
 
+/** Troca a própria senha; a sessão volta sem a pendência e o guard libera o app. */
+export function useChangePassword() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.auth.trocarSenha,
+    onSuccess: (s) => {
+      qc.setQueryData<Sessao | null>(keys.sessao, s);
+    },
+  });
+}
+
 export function useSignOut() {
   const qc = useQueryClient();
   return useMutation({

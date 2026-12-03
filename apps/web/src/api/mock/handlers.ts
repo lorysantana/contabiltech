@@ -15,6 +15,7 @@ import {
   movimentacaoSchema,
   pagamentoSchema,
   soma,
+  trocaSenhaSchema,
   usuarioSchema,
   type CategoriaView,
   type Conta,
@@ -37,7 +38,14 @@ import type { RouteKey } from '../routes';
 import { fail, found, parse, type Ctx, type Handler } from './context';
 import type { Db } from './db';
 
-const sessao = (db: Db, userId: string): Sessao => ({ usuario: found(db.usuarios, userId, 'Usuário'), hoje: db.hoje, meses: db.meses() });
+const sessao = (db: Db, userId: string): Sessao => ({
+  usuario: found(db.usuarios, userId, 'Usuário'),
+  hoje: db.hoje,
+  meses: db.meses(),
+  trocarSenha: false,
+});
+
+const senhaDe = (db: Db, userId: string) => db.senhas.get(userId) ?? SENHA_TESTE;
 
 /** RN02: a categoria precisa existir e ser do mesmo tipo do lançamento. */
 function checaCategoria(db: Db, cat: string, tipo: Tipo) {
@@ -55,13 +63,19 @@ const auth = {
   login: ({ db, session, body }: Ctx) => {
     const c = parse(credenciaisSchema, body);
     const u = db.usuarios.find((x) => x.email.toLowerCase() === c.email.toLowerCase());
-    // O mock aceita a senha de teste para qualquer usuário cadastrado; a API confere o hash bcrypt.
-    if (!u || c.senha !== SENHA_TESTE) fail(401, 'unauthorized', 'E-mail ou senha incorretos.');
+    // O mock aceita a senha de teste para quem não a trocou; a API confere o hash bcrypt.
+    if (!u || c.senha !== senhaDe(db, u.id)) fail(401, 'unauthorized', 'E-mail ou senha incorretos.');
     session.set(u.id);
     return sessao(db, u.id);
   },
   logout: ({ session }: Ctx) => {
     session.set(null);
+  },
+  trocarSenha: ({ db, user, body }: Ctx) => {
+    const t = parse(trocaSenhaSchema, body);
+    if (t.atual !== senhaDe(db, user.id)) fail(400, 'invalid_input', 'A senha atual está incorreta.');
+    db.senhas.set(user.id, t.nova);
+    return sessao(db, user.id);
   },
   sessao: ({ db, user }: Ctx) => sessao(db, user.id),
 } satisfies Partial<Record<RouteKey, Handler>>;

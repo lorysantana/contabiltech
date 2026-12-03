@@ -31,6 +31,7 @@ import type {
   ResultadoMovimentacao,
   ResultadoPagamento,
   Sessao,
+  TrocaSenha,
   Usuario,
 } from '@contabiltech/shared';
 import { ROUTES, type RouteKey } from './routes';
@@ -49,6 +50,8 @@ export interface Api {
     sessao(): Promise<Sessao | null>;
     entrar(c: Credenciais): Promise<Sessao>;
     sair(): Promise<void>;
+    /** Troca a própria senha e devolve a sessão atualizada. */
+    trocarSenha(t: TrocaSenha): Promise<Sessao>;
   };
   painel: { obter(): Promise<Painel> };
   lancamentos: {
@@ -109,6 +112,7 @@ export function createApi(transport: Transport): Api {
         }),
       entrar: (body) => call('login', { body }),
       sair: () => call('logout'),
+      trocarSenha: (body) => call('trocarSenha', { body }),
     },
     painel: { obter: () => call('painel') },
     lancamentos: {

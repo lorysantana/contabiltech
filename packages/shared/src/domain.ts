@@ -106,6 +106,12 @@ export interface Credenciais {
   senha: string;
 }
 
+/** Troca da própria senha. */
+export interface TrocaSenha {
+  atual: string;
+  nova: string;
+}
+
 export type NovoLancamento = Omit<Lancamento, 'id' | 'origem'>;
 
 export type NovaConta = Pick<Conta, 'desc' | 'forn' | 'cat' | 'valor' | 'venc' | 'recorrente' | 'forma'>;
@@ -162,6 +168,8 @@ export interface Sessao {
   hoje: string;
   /** Meses com movimento, do mais antigo ao atual (aaaa-mm). */
   meses: string[];
+  /** Senha provisória: o usuário precisa trocá-la antes de usar o sistema. */
+  trocarSenha: boolean;
 }
 
 /** Lançamento com os nomes de categoria e fornecedor já resolvidos. */
