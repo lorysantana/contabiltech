@@ -78,7 +78,9 @@ Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `buil
 - Contrato da API: `apps/web/src/api/routes.ts` (rotas, perfis e formatos) + `packages/shared` (tipos em `domain.ts`,
   regras em `rules.ts`, schemas Zod com as mensagens do protótipo em `schemas.ts`, dados do protótipo em
   `@contabiltech/shared/seed`). A Etapa 2 implementa essas rotas no Hono; o mock é a referência de comportamento.
-- API: `GET /api/health`, autenticação (#6) e cadastros (#7: `src/routes/cadastros.ts` e `usuarios.ts`). Toda rota nova usa `exigeSessao(deps)`, que também barra quem está com
+- API: `GET /api/health`, autenticação (#6), cadastros (#7: `src/routes/cadastros.ts` e `usuarios.ts`),
+  lançamentos (#8) e contas a pagar (#9). Conversão das linhas para a API, listagens com nomes e checagem de categoria
+  e fornecedor ficam em `src/db/consultas.ts`. Toda rota nova usa `exigeSessao(deps)`, que também barra quem está com
   senha provisória (403 `trocar_senha`), e, conforme o perfil, `exigePerfil(podeFinanceiro)` ou `exigePerfil(podeAdministrar)`;
   o usuário fica em `c.var.usuario` e "hoje" vem de `hojeEmSaoPaulo(deps.now())`. Nos testes, `env.entrar(email)` faz o login.
   Erros de chave estrangeira e de valor repetido viram 409 com `erroEmUso`/`erroDuplicado` (`src/db/erros.ts`).
@@ -87,7 +89,8 @@ Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `buil
 - Banco pronto (#5): schema em `apps/api/src/db/schema.ts` (nomes em português, ids
   com o prefixo do protótipo), migrações em `apps/api/drizzle` (a `0001` grava as categorias padrão), `db:seed` e
   helper de testes `setup()` em `src/testing.ts`. Os cálculos do caixa e do uso ficam em `packages/shared/src/rules.ts`.
-  O driver `neon-http` não faz transações: as rotas que precisam delas (#9, #10) vão exigir trocar o driver ou usar `db.batch`.
+  Transações: use `db.transaction` normalmente. No Neon, as consultas vão por HTTP e cada transação abre um WebSocket
+  só para ela (`src/db/client.ts`); dentro dela, use sempre o `tx`.
 - Trabalho planejado em issues no GitHub: milestone "Etapa 2: API (backend)" (#5 a #14, uma por módulo, label
   `backend`) e "Implantação em produção" (#15 a #22, adaptadas das #5 a #13 do TCGato). As labels
   `responsável: Lory` e `responsável: Claude` dizem quem faz. Ao terminar uma issue, marque o checklist dela.

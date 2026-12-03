@@ -46,6 +46,7 @@ as categorias padrão da RN02 e o saldo inicial do caixa (zero). Depois de mudar
 - Valores em centavos e datas sem hora; "sem fornecedor" é `null` no banco e `''` na API.
 - O banco também garante as regras: a categoria do lançamento é do mesmo tipo (RN02), categorias e fornecedores
   usados não podem ser excluídos (RN08), valores são positivos e o estoque nunca fica negativo (RN06).
+- Conta recorrente que vence no dia 31 passa para o último dia do mês seguinte quando ele é mais curto (RN04).
 - `npm run db:seed` carrega no PGlite local os dados do protótipo (set. a nov. de 2026) e os usuários de exemplo,
   todos com a senha `erm@2026`: `marta@` (Administrador), `carlos@` (Financeiro), `ana@` e `rafael@`
   (Colaborador), em `@escritoriorural.com.br`.
