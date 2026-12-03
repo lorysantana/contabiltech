@@ -1,4 +1,6 @@
+import { SENHA_TESTE } from '@contabiltech/shared/seed';
 import { createApp } from './app.ts';
+import type { Deps } from './context.ts';
 import { openDatabase } from './db/client.ts';
 import { loadSampleData } from './db/sample.ts';
 import { loadConfig } from './env.ts';
@@ -29,7 +31,8 @@ export async function setup(opts: SetupOptions = {}) {
   if (opts.sample !== false) await loadSampleData(database.db);
   const clock = { now: new Date(opts.now ?? '2026-11-30T15:00:00Z') };
   const config = loadConfig({ NODE_ENV: 'test', APP_URL, DATABASE_URL: 'memory://' });
-  const app = createApp({ db: database.db, config, now: () => clock.now });
+  const deps: Deps = { db: database.db, config, now: () => clock.now };
+  const app = createApp(deps);
 
   /** Cookies do "navegador" do teste, por nome. */
   const cookies = new Map<string, string>();
@@ -57,7 +60,10 @@ export async function setup(opts: SetupOptions = {}) {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
 
-  return { app, db: database.db, clock, cookies, request, json, close: () => database.close() };
+  /** Entra com um usuário dos dados de exemplo (senha de teste). */
+  const entrar = (email: string, senha = SENHA_TESTE) => json('/api/auth/login', 'POST', { email, senha });
+
+  return { app, deps, db: database.db, clock, cookies, request, json, entrar, close: () => database.close() };
 }
 
 export type TestEnv = Awaited<ReturnType<typeof setup>>;
