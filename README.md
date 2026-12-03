@@ -58,6 +58,8 @@ Login com e-mail e senha (RN01), sem cadastro aberto. A sessão é um JWT em coo
   aparece só no terminal, uma única vez, e o sistema obriga a trocá-la no primeiro acesso.
 - Pare o `npm run dev` antes de rodar os comandos `db:*` no banco local: o PGlite aceita um processo por vez.
 - O `db:seed` apaga todos os usuários, inclusive os criados com `db:admin`; rode o `db:admin` de novo depois dele.
+- Os demais usuários são criados pelo Administrador (`POST /usuarios`). A senha provisória volta só nessa resposta;
+  se ela se perder ou o usuário esquecer a senha, `POST /usuarios/:id/senha` gera outra.
 - Excluir um usuário corta o acesso na hora, e trocar a senha encerra as outras sessões dele.
 
 Nos testes da API, `setup()` de `apps/api/src/testing.ts` abre um PGlite em memória já migrado e com os dados do
@@ -93,4 +95,4 @@ Todas sob `/api`; erros em `{ "error": { "code", "message" } }`. Detalhes de cor
 | `GET /relatorios/mensal?mes` · `GET /relatorios/mensal.pdf?mes` · `GET /relatorios/mensal.csv?mes` | Administrador, Financeiro |
 | `GET /categorias` · `GET /fornecedores` | todos |
 | `POST`/`PUT`/`DELETE` em `/categorias` e `/fornecedores` | Administrador, Financeiro |
-| `GET`/`POST`/`PUT`/`DELETE /usuarios` | Administrador |
+| `GET`/`POST`/`PUT`/`DELETE /usuarios` · `POST /usuarios/:id/senha` | Administrador |
