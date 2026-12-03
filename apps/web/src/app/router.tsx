@@ -5,11 +5,12 @@ import { EntriesScreen } from '@/screens/EntriesScreen';
 import { RegistryScreen } from '@/screens/RegistryScreen';
 import { ReportsScreen } from '@/screens/ReportsScreen';
 import { SuppliesScreen } from '@/screens/SuppliesScreen';
-import { LoginRoute, ProtectedApp, RequireSection } from './guards';
+import { ChangePasswordRoute, LoginRoute, ProtectedApp, RequireSection } from './guards';
 
-/** Rotas do app: login e as seis seções do protótipo, filtradas pelo perfil. */
+/** Rotas do app: login, troca de senha e as seis seções do protótipo, filtradas pelo perfil. */
 export const router = createBrowserRouter([
   { path: '/entrar', Component: LoginRoute },
+  { path: '/trocar-senha', Component: ChangePasswordRoute },
   {
     Component: ProtectedApp,
     children: [
