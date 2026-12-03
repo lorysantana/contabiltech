@@ -42,7 +42,7 @@ Os comandos rodam na raiz (ver README).
 Segue o relatório (RN01): login com **e-mail e senha**, senha guardada com hash bcrypt e sessão com token JWT.
 **Sem** login com Google, ao contrário do TCGato. Não há cadastro aberto: cada colaborador que precisar acessar ganha
 um e-mail e uma senha criados por quem administra o sistema, com um dos perfis Administrador, Financeiro ou Colaborador.
-Ainda não implementado (Etapa 2).
+Implementado na #6: `apps/api/src/auth` (`sessao.ts`, `middleware.ts`, `senha.ts`, `admin.ts`) e `src/routes/auth.ts`.
 
 Decidido em 2026-12-02: **sem serviço de e-mail**. Ao cadastrar um usuário (ou em "Gerar nova senha"), a API gera
 uma senha provisória, a tela a mostra uma única vez ao administrador, que a repassa pessoalmente, e o usuário é
@@ -78,7 +78,11 @@ Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `buil
 - Contrato da API: `apps/web/src/api/routes.ts` (rotas, perfis e formatos) + `packages/shared` (tipos em `domain.ts`,
   regras em `rules.ts`, schemas Zod com as mensagens do protótipo em `schemas.ts`, dados do protótipo em
   `@contabiltech/shared/seed`). A Etapa 2 implementa essas rotas no Hono; o mock é a referência de comportamento.
-- API: só `GET /api/health`. Banco pronto (#5): schema em `apps/api/src/db/schema.ts` (nomes em português, ids
+- API: `GET /api/health` e autenticação (#6). Toda rota nova usa `exigeSessao(deps)`, que também barra quem está com
+  senha provisória (403 `trocar_senha`), e, conforme o perfil, `exigePerfil(podeFinanceiro)` ou `exigePerfil(podeAdministrar)`;
+  o usuário fica em `c.var.usuario` e "hoje" vem de `hojeEmSaoPaulo(deps.now())`. Nos testes, `env.entrar(email)` faz o login.
+  A tela "Trocar senha" (`/trocar-senha`), prevista na #13, já foi feita na #6.
+- Banco pronto (#5): schema em `apps/api/src/db/schema.ts` (nomes em português, ids
   com o prefixo do protótipo), migrações em `apps/api/drizzle` (a `0001` grava as categorias padrão), `db:seed` e
   helper de testes `setup()` em `src/testing.ts`. Os cálculos do caixa e do uso ficam em `packages/shared/src/rules.ts`.
   O driver `neon-http` não faz transações: as rotas que precisam delas (#9, #10) vão exigir trocar o driver ou usar `db.batch`.

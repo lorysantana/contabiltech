@@ -26,6 +26,8 @@ export class Db {
   usuarios: Usuario[];
   itens: ItemMantimento[];
   movimentacoes: Movimentacao[];
+  /** Senhas trocadas, por id do usuário; os demais usam a senha de teste. */
+  readonly senhas = new Map<string, string>();
   readonly hoje: string;
   readonly saldoInicial: number;
   private seq: number;

@@ -3,6 +3,7 @@ import { csrf } from 'hono/csrf';
 import { HTTPException } from 'hono/http-exception';
 import type { Deps } from './context.ts';
 import { errorBody } from './http.ts';
+import { authRoutes } from './routes/auth.ts';
 
 /**
  * API do ContabilTech. Tudo fica sob /api, no mesmo domínio do frontend (cookies de primeira parte, sem CORS).
@@ -20,9 +21,14 @@ export function createApp(deps: Deps) {
 
   app.get('/health', (c) => c.json({ ok: true, now: deps.now().toISOString() }));
 
+  app.route('/', authRoutes(deps));
+
   app.notFound((c) => c.json(errorBody('not_found', 'Rota não encontrada'), 404));
   app.onError((err, c) => {
-    if (err instanceof HTTPException) return err.getResponse();
+    if (err instanceof HTTPException) {
+      // Erros do próprio Hono (JSON malformado, CSRF) vêm em texto; saem no formato da API.
+      return err.res ?? c.json(errorBody(err.status === 403 ? 'forbidden' : 'invalid_input', 'Requisição inválida.'), err.status);
+    }
     console.error(err);
     return c.json(errorBody('internal', 'Erro inesperado no servidor. Tente de novo.'), 500);
   });

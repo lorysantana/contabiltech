@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
-import { LoginPanel } from './Auth';
+import { ChangePasswordPanel, LoginPanel } from './Auth';
 
 const meta = {
   title: 'Blocos/Login',
@@ -24,4 +24,14 @@ export const ComErro: Story = {
 export const EsqueciASenha: Story = {
   name: 'LoginPanel · esqueci a senha',
   render: () => <LoginPanel className={box} defaultShowReset onSubmit={fn()} />,
+};
+
+export const TrocarSenha: Story = {
+  name: 'ChangePasswordPanel',
+  render: () => <ChangePasswordPanel className={box} onSubmit={fn()} onSignOut={fn()} />,
+};
+
+export const TrocarSenhaComErro: Story = {
+  name: 'ChangePasswordPanel com erro',
+  render: () => <ChangePasswordPanel className={box} error="A senha atual está incorreta." onSubmit={fn()} onSignOut={fn()} />,
 };

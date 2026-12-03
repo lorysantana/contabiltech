@@ -6,8 +6,9 @@
  * - Tudo fica sob `/api`, na mesma origem do frontend.
  * - Corpo e respostas em JSON; erros sempre em `{ "error": { "code", "message" } }`, com a mensagem
  *   em português pronta para a tela. Códigos: 400 `invalid_input`, 401 `unauthorized`,
- *   403 `forbidden`, 404 `not_found`, 409 `conflict` / `in_use`.
+ *   403 `forbidden` / `trocar_senha`, 404 `not_found`, 409 `conflict` / `in_use`.
  * - Sessão: `POST /api/auth/login` grava um JWT em cookie HttpOnly; as demais rotas exigem sessão.
+ *   Com senha provisória (`Sessao.trocarSenha`), só `sessao` e `trocarSenha` respondem; as outras dão 403 `trocar_senha`.
  * - `perfis` diz quem pode chamar (RN01): Colaborador acessa painel, lançamentos (sem excluir) e
  *   mantimentos; Financeiro acessa tudo menos usuários; Administrador acessa tudo.
  * - Tipos de entrada e resposta em `@contabiltech/shared` (domain.ts) e validação em schemas.ts.
@@ -34,7 +35,8 @@ export const ROUTES = {
   // Sessão (RN01) -------------------------------------------------------------------------
   login: { method: 'POST', path: '/api/auth/login', perfis: 'publica', doc: 'Credenciais → Sessao. 400 e-mail inválido; 401 "E-mail ou senha incorretos."' },
   logout: { method: 'POST', path: '/api/auth/logout', perfis: 'publica', doc: '→ 204. Apaga o cookie de sessão.' },
-  sessao: { method: 'GET', path: '/api/sessao', perfis: TODOS, doc: '→ Sessao (usuário, hoje e meses com movimento). 401 sem sessão.' },
+  trocarSenha: { method: 'PUT', path: '/api/auth/senha', perfis: TODOS, doc: 'TrocaSenha → Sessao. 400 se a senha atual estiver errada ou a nova for inválida. Encerra as outras sessões do usuário.' },
+  sessao: { method: 'GET', path: '/api/sessao', perfis: TODOS, doc: '→ Sessao (usuário, hoje, meses com movimento e se precisa trocar a senha). 401 sem sessão.' },
 
   // Painel --------------------------------------------------------------------------------
   painel: { method: 'GET', path: '/api/painel', perfis: TODOS, doc: '→ Painel: saldo, mês corrente, a pagar em 30 dias, fluxo de 3 meses, próximas contas, itens para repor e últimos lançamentos.' },

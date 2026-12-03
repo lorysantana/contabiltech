@@ -19,6 +19,7 @@
     "db:generate": "npm run db:generate -w @contabiltech/api",
     "db:migrate": "npm run db:migrate -w @contabiltech/api",
     "db:seed": "npm run db:seed -w @contabiltech/api",
+    "db:admin": "npm run db:admin -w @contabiltech/api --",
     "vercel-build": "node scripts/vercel-build.mjs"
   },
   "devDependencies": {

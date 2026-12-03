@@ -28,11 +28,13 @@ Node 22.12 ou mais novo.
 | `npm run db:generate` | Gera a migração SQL a partir de `apps/api/src/db/schema.ts` |
 | `npm run db:migrate` | Aplica as migrações no banco de `DATABASE_URL` |
 | `npm run db:seed` | Apaga o banco local e carrega os dados do protótipo e os usuários de exemplo (só PGlite) |
+| `npm run db:admin -- "Nome" email` | Cria um Administrador no banco de `DATABASE_URL` e mostra a senha provisória no terminal |
 | `npm run vercel-build` | Gera `.vercel/output` (site + função da API empacotada com esbuild) |
 
 ## Configuração
 
 Copie `apps/api/.env.example` para `apps/api/.env`. Sem nada preenchido, a API usa um PGlite local em `apps/api/.data`.
+Em produção, `DATABASE_URL` (Neon) e `JWT_SECRET` (32 caracteres ou mais) são obrigatórios.
 
 ### Banco de dados
 
@@ -47,6 +49,16 @@ as categorias padrão da RN02 e o saldo inicial do caixa (zero). Depois de mudar
 - `npm run db:seed` carrega no PGlite local os dados do protótipo (set. a nov. de 2026) e os usuários de exemplo,
   todos com a senha `erm@2026`: `marta@` (Administrador), `carlos@` (Financeiro), `ana@` e `rafael@`
   (Colaborador), em `@escritoriorural.com.br`.
+
+### Acesso ao sistema
+
+Login com e-mail e senha (RN01), sem cadastro aberto. A sessão é um JWT em cookie HttpOnly que vale 7 dias.
+
+- O primeiro Administrador é criado com `npm run db:admin -- "Nome Completo" email@exemplo.com`. A senha provisória
+  aparece só no terminal, uma única vez, e o sistema obriga a trocá-la no primeiro acesso.
+- Pare o `npm run dev` antes de rodar os comandos `db:*` no banco local: o PGlite aceita um processo por vez.
+- O `db:seed` apaga todos os usuários, inclusive os criados com `db:admin`; rode o `db:admin` de novo depois dele.
+- Excluir um usuário corta o acesso na hora, e trocar a senha encerra as outras sessões dele.
 
 Nos testes da API, `setup()` de `apps/api/src/testing.ts` abre um PGlite em memória já migrado e com os dados do
 protótipo, com o relógio parado em 30/11/2026 e um "navegador" que guarda os cookies.
@@ -72,7 +84,7 @@ Todas sob `/api`; erros em `{ "error": { "code", "message" } }`. Detalhes de cor
 | Rota | Perfis |
 | --- | --- |
 | `POST /auth/login` · `POST /auth/logout` | público |
-| `GET /sessao` · `GET /painel` | todos |
+| `GET /sessao` · `PUT /auth/senha` · `GET /painel` | todos |
 | `GET /lancamentos?tipo&mes&cat&q` · `GET /lancamentos/:id` · `POST /lancamentos` · `PUT /lancamentos/:id` | todos |
 | `DELETE /lancamentos/:id` | Administrador, Financeiro |
 | `GET /contas?situacao` · `POST /contas` · `PUT`/`DELETE /contas/:id` · `POST /contas/:id/pagamento` | Administrador, Financeiro |

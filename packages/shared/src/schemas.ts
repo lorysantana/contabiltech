@@ -19,6 +19,14 @@ export const credenciaisSchema = z.object({
   senha: z.string().min(1, 'E-mail ou senha incorretos.'),
 });
 
+/** Troca da própria senha. O limite de 72 é o do bcrypt, que ignora o que passar disso. */
+export const trocaSenhaSchema = z
+  .object({
+    atual: z.string().min(1, 'Informe a senha atual.'),
+    nova: z.string().min(8, 'A nova senha precisa ter pelo menos 8 caracteres.').max(72, 'A nova senha pode ter no máximo 72 caracteres.'),
+  })
+  .refine((s) => s.nova !== s.atual, { path: ['nova'], message: 'A nova senha precisa ser diferente da atual.' });
+
 /** RN02 e RN03: descrição, valor maior que zero, data e categoria são obrigatórios. */
 export const lancamentoSchema = z.object({
   tipo,
