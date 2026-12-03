@@ -4,6 +4,8 @@ import { HTTPException } from 'hono/http-exception';
 import type { Deps } from './context.ts';
 import { errorBody } from './http.ts';
 import { authRoutes } from './routes/auth.ts';
+import { categoriasRoutes, fornecedoresRoutes } from './routes/cadastros.ts';
+import { usuariosRoutes } from './routes/usuarios.ts';
 
 /**
  * API do ContabilTech. Tudo fica sob /api, no mesmo domínio do frontend (cookies de primeira parte, sem CORS).
@@ -22,6 +24,9 @@ export function createApp(deps: Deps) {
   app.get('/health', (c) => c.json({ ok: true, now: deps.now().toISOString() }));
 
   app.route('/', authRoutes(deps));
+  app.route('/categorias', categoriasRoutes(deps));
+  app.route('/fornecedores', fornecedoresRoutes(deps));
+  app.route('/usuarios', usuariosRoutes(deps));
 
   app.notFound((c) => c.json(errorBody('not_found', 'Rota não encontrada'), 404));
   app.onError((err, c) => {
