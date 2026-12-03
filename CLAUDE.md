@@ -14,7 +14,7 @@ Os comandos rodam na raiz (ver README).
   O relatório cita uma versão navegável como artifact: https://claude.ai/artifact/Wizj3yr7hqMJDPxVUrRbuE
   (leia com a ferramenta Artifact, `action: "read"`, nunca com WebFetch).
 - **Relatório do projeto:** Google Doc `1YMSiDvZFBLUVreVw1igT1b0CaQElnYNhLnCRBOiOsFs`, uma aba. Capítulo N = Etapa N:
-  1 protótipo e modelagem (já escrito), 2 backend, 3 frontend, 4 automação/testes/divulgação, 5 implantação e oficina.
+  1 protótipo e modelagem, 2 backend e 3 frontend (já escritos), 4 automação/testes/divulgação, 5 implantação e oficina.
   O Capítulo 1 traz o escopo do MVP, as regras de negócio RN01 a RN08 e a modelagem do banco, que guiam a implementação.
   Para sincronizar o relatório com o código, ela roda `/update-docs` (`.claude/skills/update-docs/SKILL.md`).
 - **Comunidade atendida:** Escritório Rural de Maringá (ERM), escritório de contabilidade em Maringá/PR.
@@ -53,7 +53,8 @@ criado pelo script `db:admin`. Use `bcryptjs` (JS puro) e `hono/jwt`, para não 
 
 Igual ao TCGato: Vercel (função em `gru1`) + Neon (`sa-east-1`), planos gratuitos. Variáveis: `DATABASE_URL`,
 `JWT_SECRET` e `APP_URL`; o ambiente Development da Vercel nunca tem `DATABASE_URL`. Passo a passo no README (Implantação).
-Ainda não publicado (issues #16 a #20). O deploy não roda migrações: elas são aplicadas à mão, antes do merge.
+**Publicado em 2026-12-02** em https://contabiltech.vercel.app (projeto `tcgato/contabiltech` na Vercel). Cada merge na
+`main` publica sozinho. O deploy não roda migrações: elas são aplicadas à mão, antes do merge.
 
 Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `build` e `test:stories`.
 
@@ -95,6 +96,8 @@ Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `buil
   helper de testes `setup()` em `src/testing.ts`. Os cálculos do caixa e do uso ficam em `packages/shared/src/rules.ts`.
   Transações: use `db.transaction` normalmente. No Neon, as consultas vão por HTTP e cada transação abre um WebSocket
   só para ela (`src/db/client.ts`); dentro dela, use sempre o `tx`.
+- Em produção: banco do Neon com as tabelas e as categorias padrão, sem os dados de exemplo, e a conta de Administrador
+  da Lory. Falta o saldo inicial do caixa e os usuários do ERM (#22).
 - Trabalho planejado em issues no GitHub: milestone "Etapa 2: API (backend)" (#5 a #14, uma por módulo, label
   `backend`) e "Implantação em produção" (#15 a #22, adaptadas das #5 a #13 do TCGato). As labels
   `responsável: Lory` e `responsável: Claude` dizem quem faz. Ao terminar uma issue, marque o checklist dela.

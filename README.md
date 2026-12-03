@@ -124,8 +124,8 @@ Todas sob `/api`; erros em `{ "error": { "code", "message" } }`. Detalhes de cor
 
 ## Implantação (gratuita)
 
-Site e API na Vercel (função em São Paulo, `gru1`) e banco no Neon (São Paulo, `sa-east-1`). Ainda não publicado: os passos
-abaixo são as issues #16 a #20.
+Em produção desde 02/12/2026: **https://contabiltech.vercel.app**. Site e API na Vercel (função em São Paulo, `gru1`) e banco
+no Neon (São Paulo, `sa-east-1`). Passo a passo na ordem em que funcionou (issues #16 a #20):
 
 > Segredos (URL do banco, `JWT_SECRET`, senhas) vão direto para o painel da Vercel ou ficam no seu terminal. Nunca no
 > repositório, em issues ou em conversas.
@@ -139,11 +139,12 @@ abaixo são as issues #16 a #20.
    - Development: outro `JWT_SECRET` e `APP_URL=http://localhost:5173`. **Sem** `DATABASE_URL`, para o dev nunca gravar no
      banco de produção.
 
-   Para gerar cada `JWT_SECRET`: `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
-4. **Computador:** `npx vercel@latest login`, `npx vercel@latest link` e `npm run env:pull`. O `link` acrescenta `.env*` ao
+   Para gerar cada `JWT_SECRET` e copiar sem mostrar na tela, no PowerShell:
+   `node -e "process.stdout.write(require('crypto').randomBytes(48).toString('base64url'))" | Set-Clipboard`.
+4. **Computador:** `npx vercel@latest login`, `npx vercel@latest link --yes --project contabiltech` e `npm run env:pull`. O `link` acrescenta `.env*` ao
    `.gitignore`, o que esconderia o `.env.example`: desfaça essa linha.
-5. **Banco de produção:** acrescente a `DATABASE_URL` do Neon ao `apps/api/.env`, rode `npm run db:migrate` e
-   `npm run db:admin -- "Nome Completo" email@exemplo.com`, e anote a senha provisória. Depois, **apague a linha da
+5. **Banco de produção:** pare o `npm run dev` (ele passaria a usar o banco real), acrescente a `DATABASE_URL` do Neon ao `apps/api/.env`, rode `npm run db:migrate` e
+   `npm run db:admin -- "Nome Completo" email@exemplo.com`, e anote a senha provisória. A saída do `db:admin` precisa dizer "banco do Neon". Depois, **apague a linha da
    `DATABASE_URL` à mão**: o `env:pull` não a remove, porque a CLI da Vercel mantém as variáveis que só existem no arquivo local.
 6. **Publicar:** Deployments → Redeploy, para a função ler as variáveis. Depois, cada merge na `main` publica sozinho. Para
    conferir: `/api/sessao` responde 401 sem login, e o cabeçalho `x-vercel-id` começa com `gru1::gru1`.
