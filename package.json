@@ -20,6 +20,7 @@
     "db:migrate": "npm run db:migrate -w @contabiltech/api",
     "db:seed": "npm run db:seed -w @contabiltech/api",
     "db:admin": "npm run db:admin -w @contabiltech/api --",
+    "env:pull": "npx vercel@latest env pull apps/api/.env --environment=development --yes",
     "vercel-build": "node scripts/vercel-build.mjs"
   },
   "devDependencies": {
