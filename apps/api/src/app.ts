@@ -5,6 +5,8 @@ import type { Deps } from './context.ts';
 import { errorBody } from './http.ts';
 import { authRoutes } from './routes/auth.ts';
 import { categoriasRoutes, fornecedoresRoutes } from './routes/cadastros.ts';
+import { contasRoutes } from './routes/contas.ts';
+import { lancamentosRoutes } from './routes/lancamentos.ts';
 import { usuariosRoutes } from './routes/usuarios.ts';
 
 /**
@@ -27,6 +29,8 @@ export function createApp(deps: Deps) {
   app.route('/categorias', categoriasRoutes(deps));
   app.route('/fornecedores', fornecedoresRoutes(deps));
   app.route('/usuarios', usuariosRoutes(deps));
+  app.route('/lancamentos', lancamentosRoutes(deps));
+  app.route('/contas', contasRoutes(deps));
 
   app.notFound((c) => c.json(errorBody('not_found', 'Rota não encontrada'), 404));
   app.onError((err, c) => {

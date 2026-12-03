@@ -9,6 +9,19 @@ describe('regras', () => {
     expect(addMonth('2026-12-05')).toBe('2027-01-05');
   });
 
+  test('addMonth usa o último dia quando o mês seguinte é mais curto', () => {
+    expect(addMonth('2027-01-31')).toBe('2027-02-28');
+    expect(addMonth('2028-01-30')).toBe('2028-02-29');
+    expect(addMonth('2026-12-31')).toBe('2027-01-31');
+  });
+
+  test('datas que não existem e valores acima do limite do banco são recusados', () => {
+    const base = { tipo: 'S', desc: 'X', valor: 1, data: '2028-02-29', cat: 'c5', forma: '', forn: '', obs: '' };
+    expect(lancamentoSchema.safeParse(base).success).toBe(true);
+    for (const data of ['2027-02-29', '2026-13-01', '0026-11-30', '']) expect(lancamentoSchema.safeParse({ ...base, data }).success).toBe(false);
+    expect(lancamentoSchema.safeParse({ ...base, valor: 2_147_483_648 }).success).toBe(false);
+  });
+
   test('situação da conta em relação a hoje (RN05)', () => {
     const hoje = '2026-11-30';
     expect(situacaoConta({ status: 'aberta', venc: '2026-11-28' }, hoje)).toEqual({ situacao: 'vencida', dias: -2 });

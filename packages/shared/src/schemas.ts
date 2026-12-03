@@ -10,8 +10,12 @@ const EMAIL = /^\S+@\S+\.\S+$/;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 const tipo = z.enum(['E', 'S']);
-const data = (msg: string) => z.string().regex(ISO, msg);
-const centavos = (msg: string) => z.number({ error: msg }).int(msg).positive(msg);
+/** Dia que existe no calendário; anos antes de 2000 são erro de digitação ("0026"). */
+const dataValida = (s: string) => ISO.test(s) && s >= '2000' && new Date(Date.parse(s) || 0).toISOString().slice(0, 10) === s;
+const data = (msg: string) => z.string().refine(dataValida, msg);
+/** Maior valor da coluna `integer` do banco, em centavos (R$ 21.474.836,47). */
+const MAX_CENTAVOS = 2_147_483_647;
+const centavos = (msg: string) => z.number({ error: msg }).int(msg).positive(msg).max(MAX_CENTAVOS, 'O valor é alto demais.');
 const texto = z.string().trim();
 
 export const credenciaisSchema = z.object({
