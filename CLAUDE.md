@@ -42,7 +42,7 @@ Os comandos rodam na raiz (ver README).
 Segue o relatório (RN01): login com **e-mail e senha**, senha guardada com hash bcrypt e sessão com token JWT.
 **Sem** login com Google, ao contrário do TCGato. Não há cadastro aberto: cada colaborador que precisar acessar ganha
 um e-mail e uma senha criados por quem administra o sistema, com um dos perfis Administrador, Financeiro ou Colaborador.
-Implementado na #6: `apps/api/src/auth` (`sessao.ts`, `middleware.ts`, `senha.ts`, `admin.ts`) e `src/routes/auth.ts`.
+Implementado na #6 (JWT HS256 em cookie HttpOnly de 7 dias; trocar a senha derruba as outras sessões): `apps/api/src/auth` (`sessao.ts`, `middleware.ts`, `senha.ts`, `admin.ts`) e `src/routes/auth.ts`.
 
 Decidido em 2026-12-02: **sem serviço de e-mail**. Ao cadastrar um usuário (ou em "Gerar nova senha"), a API gera
 uma senha provisória, a tela a mostra uma única vez ao administrador, que a repassa pessoalmente, e o usuário é
@@ -52,7 +52,8 @@ criado pelo script `db:admin`. Use `bcryptjs` (JS puro) e `hono/jwt`, para não 
 ### Hospedagem (decidido em 2026-12-02)
 
 Igual ao TCGato: Vercel (função em `gru1`) + Neon (`sa-east-1`), planos gratuitos. Variáveis: `DATABASE_URL`,
-`JWT_SECRET` e `APP_URL`; o ambiente Development da Vercel nunca tem `DATABASE_URL`.
+`JWT_SECRET` e `APP_URL`; o ambiente Development da Vercel nunca tem `DATABASE_URL`. Passo a passo no README (Implantação).
+Ainda não publicado (issues #16 a #20). O deploy não roda migrações: elas são aplicadas à mão, antes do merge.
 
 Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `build` e `test:stories`.
 
@@ -70,14 +71,16 @@ Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `buil
 ## Estado atual (2026-12-02)
 
 - Web: todas as telas do protótipo montadas com os blocos do Storybook (login, painel, lançamentos, contas a pagar,
-  mantimentos, relatórios e cadastros, com modais, toasts e perfis), rodando sobre a API simulada (`npm run dev:mock`).
+  mantimentos, relatórios e cadastros, com modais, toasts e perfis), sobre a API real (`npm run dev`) ou a simulada
+  (`npm run dev:mock`). Fora do protótipo, no mesmo visual: "Trocar senha" (`/trocar-senha`) e, em Cadastros · Usuários,
+  a janela da senha provisória (`app/dialogs/PasswordDialog.tsx`) e "Gerar nova senha" (#13).
   Estrutura: `src/app` (rotas, guards, moldura, modais em `app/dialogs`, toast/modal em `feedback.ts`),
   `src/screens` (uma tela por arquivo), `src/api` (contrato `routes.ts`, `client.ts`, `hooks.ts`, mock em `api/mock`).
   Filtros das telas ficam na URL (`?tipo=E&mes=2026-11`). Colunas das tabelas em `components/blocks/Columns.tsx`,
   compartilhadas com as stories.
 - Contrato da API: `apps/web/src/api/routes.ts` (rotas, perfis e formatos) + `packages/shared` (tipos em `domain.ts`,
   regras em `rules.ts`, schemas Zod com as mensagens do protótipo em `schemas.ts`, dados do protótipo em
-  `@contabiltech/shared/seed`). A Etapa 2 implementa essas rotas no Hono; o mock é a referência de comportamento.
+  `@contabiltech/shared/seed`). A API e o mock implementam as mesmas rotas: mudou uma regra, mude nos dois.
 - API: `GET /api/health`, autenticação (#6), cadastros (#7: `src/routes/cadastros.ts` e `usuarios.ts`),
   lançamentos (#8), contas a pagar (#9), mantimentos (#10), painel e relatório mensal (#11) e exportação em PDF e CSV
   (#12, `src/relatorios`, com `pdf-lib` e Helvetica; o logo em vetor fica em `logo.ts`). Todas as rotas do contrato existem.
@@ -87,7 +90,6 @@ Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `buil
   o usuário fica em `c.var.usuario` e "hoje" vem de `hojeEmSaoPaulo(deps.now())`. Nos testes, `env.entrar(email)` faz o login.
   Erros de chave estrangeira e de valor repetido viram 409 com `erroEmUso`/`erroDuplicado` (`src/db/erros.ts`).
   A categoria `c10` (compras de mantimentos) não pode ser excluída nem mudar de tipo.
-  A tela "Trocar senha" (`/trocar-senha`), prevista na #13, já foi feita na #6.
 - Banco pronto (#5): schema em `apps/api/src/db/schema.ts` (nomes em português, ids
   com o prefixo do protótipo), migrações em `apps/api/drizzle` (a `0001` grava as categorias padrão), `db:seed` e
   helper de testes `setup()` em `src/testing.ts`. Os cálculos do caixa e do uso ficam em `packages/shared/src/rules.ts`.

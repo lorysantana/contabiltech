@@ -234,11 +234,21 @@ export interface RegistryActions {
   onDelete?: RowAction;
 }
 
-function editDelete(id: string, { onEdit, onDelete }: RegistryActions, canDelete = true) {
+function editDelete(id: string, { onEdit, onDelete }: RegistryActions) {
   return (
     <RowActions>
       <IconButton icon="edit" label="Editar" onClick={() => onEdit?.(id)} />
-      {canDelete && <IconButton icon="delete" label="Excluir" variant="danger" onClick={() => onDelete?.(id)} />}
+      <IconButton icon="delete" label="Excluir" variant="danger" onClick={() => onDelete?.(id)} />
+    </RowActions>
+  );
+}
+
+function userActions(id: string, { onEdit, onDelete, onResetPassword }: UserActions, isMe: boolean) {
+  return (
+    <RowActions>
+      {!isMe && <IconButton icon="lock_reset" label="Gerar nova senha" onClick={() => onResetPassword?.(id)} />}
+      <IconButton icon="edit" label="Editar" onClick={() => onEdit?.(id)} />
+      {!isMe && <IconButton icon="delete" label="Excluir" variant="danger" onClick={() => onDelete?.(id)} />}
     </RowActions>
   );
 }
@@ -284,8 +294,13 @@ export interface UserRow {
   perfil: Perfil;
 }
 
-/** `meId` marca "(você)" e esconde o Excluir da própria linha. */
-export function userColumns({ meId, ...actions }: RegistryActions & { meId?: string } = {}): Column<UserRow>[] {
+export interface UserActions extends RegistryActions {
+  onResetPassword?: RowAction;
+  meId?: string;
+}
+
+/** `meId` marca "(você)" e esconde, na própria linha, o Excluir e o Gerar nova senha. */
+export function userColumns({ meId, onResetPassword, ...actions }: UserActions = {}): Column<UserRow>[] {
   return [
     {
       key: 'nome',
@@ -301,6 +316,6 @@ export function userColumns({ meId, ...actions }: RegistryActions & { meId?: str
     },
     { key: 'email', header: 'E-mail', width: 'minmax(0,1fr)', render: (u) => <span className="text-ink-2">{u.email}</span> },
     { key: 'perfil', header: 'Perfil', width: '160px', render: (u) => <Badge tone={PERFIL_TONE[u.perfil]}>{u.perfil}</Badge> },
-    { key: 'acoes', header: '', width: '90px', render: (u) => editDelete(u.id, actions, u.id !== meId) },
+    { key: 'acoes', header: '', width: '124px', render: (u) => userActions(u.id, { ...actions, onResetPassword }, u.id === meId) },
   ];
 }

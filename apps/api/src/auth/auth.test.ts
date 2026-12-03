@@ -184,9 +184,11 @@ test('criarAdministrador valida os dados e não mexe em quem já existe', async 
   expect((await env.entrar(MARTA)).status).toBe(200);
 });
 
-test('produção exige JWT_SECRET próprio', () => {
-  const prod = { NODE_ENV: 'production', DATABASE_URL: 'postgresql://x' };
+test('produção exige JWT_SECRET próprio e APP_URL com https', () => {
+  const prod = { NODE_ENV: 'production', DATABASE_URL: 'postgresql://x', APP_URL: 'https://contabiltech.test' };
   expect(() => loadConfig(prod)).toThrow('JWT_SECRET é obrigatório');
   expect(() => loadConfig({ ...prod, JWT_SECRET: 'curto' })).toThrow('32 caracteres');
-  expect(loadConfig({ ...prod, JWT_SECRET: 'x'.repeat(48) }).JWT_SECRET).toHaveLength(48);
+  const JWT_SECRET = 'x'.repeat(48);
+  expect(loadConfig({ ...prod, JWT_SECRET }).JWT_SECRET).toBe(JWT_SECRET);
+  expect(() => loadConfig({ ...prod, JWT_SECRET, APP_URL: undefined })).toThrow('APP_URL');
 });

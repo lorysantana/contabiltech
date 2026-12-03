@@ -136,4 +136,6 @@ export const useSaveCadastro = <K extends Cadastro>(kind: K) =>
     // O cast une as três assinaturas; `input` já foi tipado pelo cadastro escolhido.
     id ? (api[kind].atualizar as (id: string, i: unknown) => Promise<unknown>)(id, input) : (api[kind].criar as (i: unknown) => Promise<unknown>)(input),
   );
+/** Gera outra senha provisória para o usuário e encerra as sessões dele. */
+export const useGerarSenha = () => useMutation({ mutationFn: api.usuarios.gerarSenha });
 export const useDeleteCadastro = (kind: Cadastro) => useDataMutation((id: string) => api[kind].excluir(id));

@@ -36,7 +36,7 @@ function AuthFrame({ onSubmit, className, children }: { onSubmit: (e: FormEvent)
 export interface LoginPanelProps {
   /** Mensagem de erro do login (e-mail ou senha incorretos). */
   error?: string;
-  /** Nome de quem administra o sistema, citado no aviso de "Esqueci minha senha". */
+  /** Nome de quem administra o sistema, citado no aviso de "Esqueci minha senha". Sem ele, o aviso fica genérico. */
   adminName?: string;
   /** Mostra o aviso de redefinição de início (stories). */
   defaultShowReset?: boolean;
@@ -53,7 +53,7 @@ export interface LoginPanelProps {
 /** Tela de entrada, com e-mail e senha. */
 export function LoginPanel({
   error,
-  adminName = 'Marta Oliveira',
+  adminName,
   defaultShowReset = false,
   defaultEmail = '',
   defaultPassword = '',
@@ -117,7 +117,7 @@ export function LoginPanel({
         </div>
         {reset && (
           <Alert>
-            A redefinição é feita pelo administrador do sistema. Fale com a {adminName} para receber uma nova senha provisória.
+            A redefinição é feita pelo administrador do sistema. Fale com {adminName ? `a ${adminName}` : 'ele'} para receber uma nova senha provisória.
           </Alert>
         )}
       </div>

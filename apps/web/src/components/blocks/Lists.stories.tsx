@@ -37,7 +37,7 @@ const ITEM_COLUMNS = itemColumns({ onUse: fn(), onRestock: fn(), onEdit: fn(), o
 const CAT_COLUMNS = categoryColumns({ onEdit: fn(), onDelete: fn() });
 const FORN_COLUMNS = supplierColumns({ onEdit: fn(), onDelete: fn() });
 const USER_ROWS = USERS.map((u, i) => ({ ...u, id: `u${i + 1}` }));
-const USER_COLUMNS = userColumns({ meId: 'u1', onEdit: fn(), onDelete: fn() });
+const USER_COLUMNS = userColumns({ meId: 'u1', onResetPassword: fn(), onEdit: fn(), onDelete: fn() });
 
 // Lançamentos ---------------------------------------------------------------------------
 

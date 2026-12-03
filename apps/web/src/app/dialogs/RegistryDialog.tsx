@@ -1,8 +1,8 @@
 /* Cadastros: categoria, fornecedor ou usuário (novo e edição). */
-import { categoriaSchema, fornecedorSchema, usuarioSchema } from '@contabiltech/shared';
+import { categoriaSchema, fornecedorSchema, usuarioSchema, type SenhaProvisoria } from '@contabiltech/shared';
 import { FormDialog, Modal, RegistryForm, type RegistryDraft } from '@/components';
 import { useSaveCadastro } from '@/api/hooks';
-import { closeModal, toast, type CadModal } from '../feedback';
+import { closeModal, openModal, toast, type CadModal } from '../feedback';
 import { useDraft } from './useDraft';
 
 const NOME = { cat: 'categoria', forn: 'fornecedor', user: 'usuário' } as const;
@@ -32,7 +32,9 @@ export function RegistryDialog(m: CadModal) {
     void d.submit(
       // O schema da aba já garantiu o formato da entrada.
       () => save.mutateAsync({ id: r?.id, input: input as never }),
-      () => {
+      (salvo) => {
+        // Usuário novo: a API devolve a senha provisória, que só aparece agora.
+        if (m.aba === 'user' && !r) return openModal({ kind: 'senha', nova: false, ...(salvo as SenhaProvisoria) });
         closeModal();
         const ed = !!r;
         toast(
@@ -44,9 +46,7 @@ export function RegistryDialog(m: CadModal) {
               ? ed
                 ? 'Fornecedor atualizado.'
                 : 'Fornecedor cadastrado.'
-              : ed
-                ? 'Usuário atualizado.'
-                : `Usuário cadastrado · convite enviado para ${f.email.trim()}.`,
+              : 'Usuário atualizado.',
         );
       },
     );

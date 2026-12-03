@@ -25,6 +25,10 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
   if (config.NODE_ENV === 'production' && config.JWT_SECRET === JWT_SECRET_DEV) {
     throw new Error('Em produção, JWT_SECRET é obrigatório');
   }
+  // Com o padrão do dev, o cookie de sessão sairia sem `Secure`.
+  if (config.NODE_ENV === 'production' && !config.APP_URL.startsWith('https://')) {
+    throw new Error('Em produção, APP_URL deve ser o endereço https do app');
+  }
   return config;
 }
 

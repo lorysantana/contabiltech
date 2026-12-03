@@ -1,8 +1,9 @@
 import { ConfirmDialog, Modal, Toast } from '@/components';
-import { closeModal, toastError, useUi, type ModalState } from '../feedback';
+import { closeIfOpen, closeModal, toastError, useUi, type ModalState } from '../feedback';
 import { BillDialog, PayDialog } from './BillDialogs';
 import { EntryDialog, EntryViewDialog } from './EntryDialogs';
 import { RegistryDialog } from './RegistryDialog';
+import { PasswordDialog } from './PasswordDialog';
 import { ItemDialog, MoveDialog } from './StockDialogs';
 
 function Confirm({ m }: { m: Extract<ModalState, { kind: 'confirm' }> }) {
@@ -12,11 +13,11 @@ function Confirm({ m }: { m: Extract<ModalState, { kind: 'confirm' }> }) {
     } catch (e) {
       toastError(e);
     }
-    closeModal();
+    closeIfOpen(m);
   };
   return (
     <Modal label={m.title} onClose={closeModal}>
-      <ConfirmDialog title={m.title} message={m.message} confirmLabel={m.confirmLabel} onCancel={closeModal} onConfirm={() => void run()} />
+      <ConfirmDialog title={m.title} message={m.message} confirmLabel={m.confirmLabel} icon={m.icon} onCancel={closeModal} onConfirm={() => void run()} />
     </Modal>
   );
 }
@@ -33,6 +34,7 @@ export function ModalHost() {
       {m?.kind === 'mov' && <MoveDialog tipo={m.tipo} item={m.item} />}
       {m?.kind === 'item' && <ItemDialog item={m.item} />}
       {m?.kind === 'cad' && <RegistryDialog {...m} />}
+      {m?.kind === 'senha' && <PasswordDialog {...m} />}
       {m?.kind === 'confirm' && <Confirm m={m} />}
       {toast && (
         <Toast key={toast.id} className="fixed right-[28px] bottom-[28px] z-30">

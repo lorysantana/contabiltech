@@ -1,6 +1,6 @@
 /*
  * Contrato das rotas da API (Etapa 2). Fonte única: o cliente monta as requisições a partir desta
- * tabela, o mock (`api/mock`) implementa cada rota em memória e a API em Hono deve implementar as
+ * tabela, o mock (`api/mock`) implementa cada rota em memória e a API em Hono implementa as
  * mesmas, com os mesmos status e códigos de erro.
  *
  * - Tudo fica sob `/api`, na mesma origem do frontend.

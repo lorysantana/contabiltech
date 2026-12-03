@@ -461,17 +461,19 @@ export interface ConfirmDialogProps {
   title: string;
   message: ReactNode;
   confirmLabel?: string;
+  /** Com outro ícone, o aviso fica azul: não é uma exclusão. */
+  icon?: string;
   onCancel?: () => void;
   onConfirm?: () => void;
 }
 
-/** Confirmação de exclusão: ícone vermelho, título, mensagem e Cancelar / Excluir. */
-export function ConfirmDialog({ title, message, confirmLabel = 'Excluir', onCancel, onConfirm }: ConfirmDialogProps) {
+/** Confirmação: ícone, título, mensagem e Cancelar / Excluir (vermelha) ou outra ação (azul). */
+export function ConfirmDialog({ title, message, confirmLabel = 'Excluir', icon, onCancel, onConfirm }: ConfirmDialogProps) {
   return (
     <>
       <div className="flex gap-[16px] px-[24px] pt-[24px] pb-[8px]">
-        <span className="flex size-[44px] shrink-0 items-center justify-center rounded-full bg-bad-soft text-bad">
-          <Icon name="delete" size={24} />
+        <span className={cn('flex size-[44px] shrink-0 items-center justify-center rounded-full', icon ? 'bg-info-soft text-info' : 'bg-bad-soft text-bad')}>
+          <Icon name={icon ?? 'delete'} size={24} />
         </span>
         <div className="flex flex-col gap-[6px]">
           <span className="font-display text-[24px] font-semibold">{title}</span>
@@ -482,10 +484,48 @@ export function ConfirmDialog({ title, message, confirmLabel = 'Excluir', onCanc
         <Button size="h40" variant="outline" onClick={onCancel}>
           Cancelar
         </Button>
-        <Button size="h40" variant="danger" onClick={onConfirm}>
+        <Button size="h40" variant={icon ? 'primary' : 'danger'} onClick={onConfirm}>
           {confirmLabel}
         </Button>
       </div>
+    </>
+  );
+}
+
+export interface ProvisionalPasswordDialogProps {
+  title: string;
+  nome: string;
+  email: string;
+  senha: string;
+  /** Já copiada: o botão confirma. */
+  copied?: boolean;
+  onCopy?: () => void;
+  onClose?: () => void;
+}
+
+/** Senha provisória para o administrador repassar pessoalmente: aparece uma única vez. */
+export function ProvisionalPasswordDialog({ title, nome, email, senha, copied, onCopy, onClose }: ProvisionalPasswordDialogProps) {
+  return (
+    <>
+      <ModalHeader title={title} />
+      <ModalBody>
+        <div className="text-[15px] leading-[1.5] text-pretty text-ink-2">
+          Entregue esta senha pessoalmente para <span className="font-semibold text-ink">{nome}</span>, que entra com o e-mail{' '}
+          <span className="font-semibold [overflow-wrap:anywhere] text-ink">{email}</span> e cria a própria senha no primeiro acesso.
+        </div>
+        <div className="flex items-center justify-between gap-[12px] rounded-[6px] border border-solid border-border bg-table-head px-[16px] py-[12px]">
+          <span className="font-mono text-[20px] font-semibold select-all">{senha}</span>
+          <Button size="h40" variant="outline" icon={copied ? 'check' : 'content_copy'} onClick={onCopy}>
+            {copied ? 'Copiada' : 'Copiar'}
+          </Button>
+        </div>
+        <Alert size="sm">A senha não será mostrada de novo. Se ela se perder, gere outra em Cadastros · Usuários.</Alert>
+      </ModalBody>
+      <ModalFooter>
+        <Button size="h40" className="px-[18px]" onClick={onClose}>
+          Já anotei
+        </Button>
+      </ModalFooter>
     </>
   );
 }
