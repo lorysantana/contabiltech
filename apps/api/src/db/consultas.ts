@@ -1,8 +1,8 @@
-import { proximoMes, situacaoConta, type Conta, type ContaView, type Lancamento, type LancamentoView, type Tipo } from '@contabiltech/shared';
-import { and, desc, eq, gte, lt, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import { mesesComMovimento, proximoMes, situacaoConta, type Conta, type ContaView, type ItemMantimento, type Lancamento, type LancamentoView, type Tipo } from '@contabiltech/shared';
+import { and, asc, desc, eq, gte, isNull, lt, min, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import { fail } from '../http.ts';
 import type { Db } from './client.ts';
-import { categorias, contasPagar, fornecedores, lancamentos } from './schema.ts';
+import { categorias, contasPagar, fornecedores, itensMantimento, lancamentos } from './schema.ts';
 
 /*
  * Conversão das linhas do banco para os formatos da API e consultas usadas por mais de um módulo.
@@ -40,29 +40,51 @@ export function contaApi(c: typeof contasPagar.$inferSelect): Conta {
   };
 }
 
+export const itemApi = (i: typeof itensMantimento.$inferSelect): ItemMantimento => ({
+  id: i.id,
+  nome: i.nome,
+  grupo: i.grupo,
+  un: i.unidade,
+  qtd: i.quantidade,
+  min: i.estoqueMinimo,
+});
+
 /** Datas dentro do mês (aaaa-mm). */
 export const noMes = (data: AnyColumn, mes: string) => and(gte(data, `${mes}-01`), lt(data, `${proximoMes(mes)}-01`));
 
+/** Meses com movimento no caixa, do primeiro lançamento até o mês de `hoje`. */
+export async function listarMeses(db: Db, hoje: string) {
+  const [{ primeira }] = await db.select({ primeira: min(lancamentos.data) }).from(lancamentos);
+  return mesesComMovimento(primeira, hoje);
+}
+
+/** Itens do estoque (sem os excluídos), na ordem de cadastro. */
+export async function listarItens(db: Db) {
+  const rows = await db.select().from(itensMantimento).where(isNull(itensMantimento.excluidoEm)).orderBy(sql`length(${itensMantimento.id})`, asc(itensMantimento.id));
+  return rows.map(itemApi);
+}
+
 /** Lançamentos com os nomes, do mais recente ao mais antigo (no mesmo dia, o último lançado vem antes). */
-export async function listarLancamentos(db: Db, ...filtros: (SQL | undefined)[]): Promise<LancamentoView[]> {
-  const rows = await db
+export async function listarLancamentos(db: Db, filtro?: SQL, limite?: number): Promise<LancamentoView[]> {
+  const consulta = db
     .select({ l: lancamentos, catNome: categorias.nome, fornNome: fornecedores.nome })
     .from(lancamentos)
     .innerJoin(categorias, eq(categorias.id, lancamentos.categoriaId))
     .leftJoin(fornecedores, eq(fornecedores.id, lancamentos.fornecedorId))
-    .where(and(...filtros))
+    .where(filtro)
     .orderBy(desc(lancamentos.data), sql`length(${lancamentos.id}) desc`, desc(lancamentos.id));
+  const rows = await (limite === undefined ? consulta : consulta.limit(limite));
   return rows.map((r) => ({ ...lancamentoApi(r.l), catNome: r.catNome, fornNome: r.fornNome ?? '' }));
 }
 
 /** Contas com os nomes e a situação em relação a `hoje` (RN05), por vencimento. */
-export async function listarContas(db: Db, hoje: string, ...filtros: (SQL | undefined)[]): Promise<ContaView[]> {
+export async function listarContas(db: Db, hoje: string, filtro?: SQL): Promise<ContaView[]> {
   const rows = await db
     .select({ c: contasPagar, catNome: categorias.nome, fornNome: fornecedores.nome })
     .from(contasPagar)
     .innerJoin(categorias, eq(categorias.id, contasPagar.categoriaId))
     .leftJoin(fornecedores, eq(fornecedores.id, contasPagar.fornecedorId))
-    .where(and(...filtros))
+    .where(filtro)
     .orderBy(contasPagar.vencimento, sql`length(${contasPagar.id})`, contasPagar.id);
   return rows.map((r) => {
     const c = contaApi(r.c);

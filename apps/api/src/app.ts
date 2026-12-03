@@ -8,6 +8,8 @@ import { categoriasRoutes, fornecedoresRoutes } from './routes/cadastros.ts';
 import { contasRoutes } from './routes/contas.ts';
 import { lancamentosRoutes } from './routes/lancamentos.ts';
 import { mantimentosRoutes } from './routes/mantimentos.ts';
+import { painelRoutes } from './routes/painel.ts';
+import { relatoriosRoutes } from './routes/relatorios.ts';
 import { usuariosRoutes } from './routes/usuarios.ts';
 
 /**
@@ -33,6 +35,8 @@ export function createApp(deps: Deps) {
   app.route('/lancamentos', lancamentosRoutes(deps));
   app.route('/contas', contasRoutes(deps));
   app.route('/mantimentos', mantimentosRoutes(deps));
+  app.route('/painel', painelRoutes(deps));
+  app.route('/relatorios', relatoriosRoutes(deps));
 
   app.notFound((c) => c.json(errorBody('not_found', 'Rota não encontrada'), 404));
   app.onError((err, c) => {

@@ -4,27 +4,17 @@ import {
   movimentacaoSchema,
   podeFinanceiro,
   type Estoque,
-  type ItemMantimento,
   type MovimentacaoView,
   type ResultadoMovimentacao,
 } from '@contabiltech/shared';
-import { and, asc, desc, eq, isNull, sql, sum } from 'drizzle-orm';
+import { and, desc, eq, isNull, sql, sum } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { exigePerfil, exigeSessao, type AuthEnv } from '../auth/middleware.ts';
 import type { Deps } from '../context.ts';
 import { hojeEmSaoPaulo } from '../datas.ts';
-import { lancamentoApi, noMes } from '../db/consultas.ts';
+import { itemApi, lancamentoApi, listarItens, noMes } from '../db/consultas.ts';
 import { itensMantimento, lancamentos, movimentacoesEstoque } from '../db/schema.ts';
 import { fail, validate } from '../http.ts';
-
-const itemApi = (i: typeof itensMantimento.$inferSelect): ItemMantimento => ({
-  id: i.id,
-  nome: i.nome,
-  grupo: i.grupo,
-  un: i.unidade,
-  qtd: i.quantidade,
-  min: i.estoqueMinimo,
-});
 
 /** Estoque de copa, limpeza e escritório (RN06). Todos registram; só Administrador e Financeiro excluem itens. */
 export function mantimentosRoutes(deps: Deps) {
@@ -38,7 +28,7 @@ export function mantimentosRoutes(deps: Deps) {
     .get('/', async (c) => {
       const mes = hojeEmSaoPaulo(deps.now()).slice(0, 7);
       const [itens, [consumo], [gasto]] = await Promise.all([
-        db.select().from(itensMantimento).where(isNull(itensMantimento.excluidoEm)).orderBy(sql`length(${itensMantimento.id})`, asc(itensMantimento.id)),
+        listarItens(db),
         db
           .select({ total: sum(movimentacoesEstoque.quantidade) })
           .from(movimentacoesEstoque)
@@ -49,7 +39,7 @@ export function mantimentosRoutes(deps: Deps) {
           .where(and(eq(lancamentos.categoriaId, CATEGORIA_MANTIMENTOS), noMes(lancamentos.data, mes))),
       ]);
       // `sum` volta como texto (bigint), ou nulo sem linhas.
-      const resposta: Estoque = { itens: itens.map(itemApi), consumoMes: Number(consumo.total ?? 0), gastoMes: Number(gasto.total ?? 0) };
+      const resposta: Estoque = { itens, consumoMes: Number(consumo.total ?? 0), gastoMes: Number(gasto.total ?? 0) };
       return c.json(resposta);
     })
     .post('/', validate('json', itemSchema), async (c) => {

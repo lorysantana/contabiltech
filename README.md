@@ -80,6 +80,12 @@ As telas não chamam rotas direto: usam os hooks de `apps/web/src/api/hooks.ts`,
 Tipos de entrada e resposta ficam em `packages/shared/src/domain.ts`, as regras puras em `rules.ts` e a validação
 (com as mensagens do protótipo) em `schemas.ts`, para a API reaproveitar.
 
+### Exportação do relatório
+
+- **PDF** (`/relatorios/mensal.pdf`): fechamento do mês com totais, categorias e consumo de mantimentos.
+- **CSV** (`/relatorios/mensal.csv`): lançamentos do mês em ordem de data, para o Excel em português (BOM UTF-8, `;` e
+  vírgula decimal). O valor é sempre positivo; a coluna Tipo diz se é entrada ou saída.
+
 ### Rotas
 
 Todas sob `/api`; erros em `{ "error": { "code", "message" } }`. Detalhes de corpo e resposta em `apps/web/src/api/routes.ts`.
