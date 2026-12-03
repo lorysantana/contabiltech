@@ -1,10 +1,10 @@
-import { lancamentoSchema, podeFinanceiro, proximoMes, type NovoLancamento } from '@contabiltech/shared';
-import { eq, gte, lt } from 'drizzle-orm';
+import { lancamentoSchema, podeFinanceiro, type NovoLancamento } from '@contabiltech/shared';
+import { eq } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import { exigePerfil, exigeSessao, type AuthEnv } from '../auth/middleware.ts';
 import type { Deps } from '../context.ts';
-import { checarCadastros, lancamentoApi, listarLancamentos } from '../db/consultas.ts';
+import { checarCadastros, lancamentoApi, listarLancamentos, noMes } from '../db/consultas.ts';
 import { contasPagar, lancamentos } from '../db/schema.ts';
 import { fail, validate } from '../http.ts';
 
@@ -42,8 +42,7 @@ export function lancamentosRoutes(deps: Deps) {
       const lista = await listarLancamentos(
         db,
         tipo ? eq(lancamentos.tipo, tipo) : undefined,
-        mes ? gte(lancamentos.data, `${mes}-01`) : undefined,
-        mes ? lt(lancamentos.data, `${proximoMes(mes)}-01`) : undefined,
+        mes ? noMes(lancamentos.data, mes) : undefined,
         cat ? eq(lancamentos.categoriaId, cat) : undefined,
       );
       // A busca fica no JS: no Postgres, ignorar maiúsculas acentuadas depende do locale do banco.

@@ -1,5 +1,5 @@
-import { situacaoConta, type Conta, type ContaView, type Lancamento, type LancamentoView, type Tipo } from '@contabiltech/shared';
-import { and, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { proximoMes, situacaoConta, type Conta, type ContaView, type Lancamento, type LancamentoView, type Tipo } from '@contabiltech/shared';
+import { and, desc, eq, gte, lt, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import { fail } from '../http.ts';
 import type { Db } from './client.ts';
 import { categorias, contasPagar, fornecedores, lancamentos } from './schema.ts';
@@ -39,6 +39,9 @@ export function contaApi(c: typeof contasPagar.$inferSelect): Conta {
     lancId: c.lancamentoId ?? '',
   };
 }
+
+/** Datas dentro do mês (aaaa-mm). */
+export const noMes = (data: AnyColumn, mes: string) => and(gte(data, `${mes}-01`), lt(data, `${proximoMes(mes)}-01`));
 
 /** Lançamentos com os nomes, do mais recente ao mais antigo (no mesmo dia, o último lançado vem antes). */
 export async function listarLancamentos(db: Db, ...filtros: (SQL | undefined)[]): Promise<LancamentoView[]> {
