@@ -79,7 +79,9 @@ Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `buil
   regras em `rules.ts`, schemas Zod com as mensagens do protótipo em `schemas.ts`, dados do protótipo em
   `@contabiltech/shared/seed`). A Etapa 2 implementa essas rotas no Hono; o mock é a referência de comportamento.
 - API: `GET /api/health`, autenticação (#6), cadastros (#7: `src/routes/cadastros.ts` e `usuarios.ts`),
-  lançamentos (#8), contas a pagar (#9) e mantimentos (#10). Conversão das linhas para a API, listagens com nomes e checagem de categoria
+  lançamentos (#8), contas a pagar (#9), mantimentos (#10), painel e relatório mensal (#11) e exportação em PDF e CSV
+  (#12, `src/relatorios`, com `pdf-lib` e Helvetica; o logo em vetor fica em `logo.ts`). Todas as rotas do contrato existem.
+  Formatação de valores e datas usada pela tela e pelo PDF: `packages/shared/src/format.ts`. Conversão das linhas para a API, listagens com nomes e checagem de categoria
   e fornecedor ficam em `src/db/consultas.ts`. Toda rota nova usa `exigeSessao(deps)`, que também barra quem está com
   senha provisória (403 `trocar_senha`), e, conforme o perfil, `exigePerfil(podeFinanceiro)` ou `exigePerfil(podeAdministrar)`;
   o usuário fica em `c.var.usuario` e "hoje" vem de `hojeEmSaoPaulo(deps.now())`. Nos testes, `env.entrar(email)` faz o login.
