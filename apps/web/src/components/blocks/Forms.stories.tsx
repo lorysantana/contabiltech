@@ -10,6 +10,7 @@ import {
   EntryDetail,
   EntryForm,
   FormDialog,
+  ProvisionalPasswordDialog,
   ItemForm,
   PayBillForm,
   RegistryForm,
@@ -170,6 +171,42 @@ export const Confirmacao: Story = {
         onCancel={fn()}
         onConfirm={fn()}
       />
+    </Modal>
+  ),
+};
+
+export const ConfirmacaoSenha: Story = {
+  name: 'ConfirmDialog · gerar nova senha',
+  render: () => (
+    <Modal inline label="Gerar nova senha">
+      <ConfirmDialog
+        icon="lock_reset"
+        title="Gerar nova senha?"
+        message="A senha atual de “Ana Paula Souza” deixa de valer e o acesso aberto é encerrado."
+        confirmLabel="Gerar nova senha"
+        onCancel={fn()}
+        onConfirm={fn()}
+      />
+    </Modal>
+  ),
+};
+
+const SENHA = { title: 'Usuário cadastrado', nome: 'Ana Paula Souza', email: 'ana@escritoriorural.com.br', senha: 'kT7m-Xw4p-Rb9e', onCopy: fn(), onClose: fn() };
+
+export const SenhaProvisoria: Story = {
+  name: 'ProvisionalPasswordDialog',
+  render: () => (
+    <Modal inline label={SENHA.title}>
+      <ProvisionalPasswordDialog {...SENHA} />
+    </Modal>
+  ),
+};
+
+export const SenhaCopiada: Story = {
+  name: 'ProvisionalPasswordDialog · copiada',
+  render: () => (
+    <Modal inline label={SENHA.title}>
+      <ProvisionalPasswordDialog {...SENHA} copied />
     </Modal>
   ),
 };

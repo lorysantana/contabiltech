@@ -2,7 +2,7 @@
  * Estado global de interface: o toast de confirmação e o modal aberto. Como no protótipo, um único
  * modal por vez, aberto de qualquer tela (o painel abre "Pagar", "Repor", lançamentos…).
  */
-import type { CategoriaView, ContaView, FornecedorView, ItemMantimento, LancamentoView, Tipo, Usuario } from '@contabiltech/shared';
+import type { CategoriaView, ContaView, FornecedorView, ItemMantimento, LancamentoView, SenhaProvisoria, Tipo, Usuario } from '@contabiltech/shared';
 import { useSyncExternalStore } from 'react';
 import type { RegistryKind } from '@/components';
 
@@ -16,7 +16,16 @@ export type ModalState =
   | { kind: 'cad'; aba: 'cat'; registro?: CategoriaView }
   | { kind: 'cad'; aba: 'forn'; registro?: FornecedorView }
   | { kind: 'cad'; aba: 'user'; registro?: Usuario }
-  | { kind: 'confirm'; title: string; message: string; confirmLabel: string; onConfirm: () => Promise<unknown> | void };
+  | ({ kind: 'senha'; nova: boolean } & SenhaProvisoria)
+  | ({ kind: 'confirm'; onConfirm: () => Promise<unknown> | void } & ConfirmText);
+
+export interface ConfirmText {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  /** Ícone do aviso; sem ele, a lixeira das exclusões. */
+  icon?: string;
+}
 
 export type CadModal = Extract<ModalState, { kind: 'cad' }>;
 export type { RegistryKind };
@@ -44,6 +53,10 @@ export const useUi = () => useSyncExternalStore(subscribe, () => state);
 
 export const openModal = (modal: ModalState) => set({ modal });
 export const closeModal = () => set({ modal: null });
+/** Fecha só se `modal` ainda for o aberto: a ação confirmada pode ter aberto outro no lugar. */
+export const closeIfOpen = (modal: ModalState) => {
+  if (state.modal === modal) closeModal();
+};
 
 /** Confirmação escura por 3,2 s (como no protótipo). */
 export function toast(message: string) {

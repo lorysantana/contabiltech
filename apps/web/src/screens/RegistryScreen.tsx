@@ -1,5 +1,5 @@
 import { categoryColumns, DataTable, SegmentedControl, supplierColumns, userColumns } from '@/components';
-import { useCategorias, useDeleteCadastro, useFornecedores, useUsuarios } from '@/api/hooks';
+import { useCategorias, useDeleteCadastro, useFornecedores, useGerarSenha, useUsuarios } from '@/api/hooks';
 import { confirmAction, openModal, toast, toastError } from '@/app/feedback';
 import { useSessao } from '@/app/session';
 import { useQueryParams } from '@/lib/useQueryParams';
@@ -17,6 +17,7 @@ export function RegistryScreen() {
   const delCat = useDeleteCadastro('categorias');
   const delForn = useDeleteCadastro('fornecedores');
   const delUser = useDeleteCadastro('usuarios');
+  const gerarSenha = useGerarSenha();
 
   const remove = (what: string, nome: string, run: () => Promise<unknown>) =>
     confirmAction(`Excluir ${what}?`, `“${nome}” será removido dos cadastros.`, 'Excluir', () => run().then(() => toast('Cadastro excluído.'), toastError));
@@ -40,6 +41,17 @@ export function RegistryScreen() {
   const userCols = userColumns({
     meId: usuario.id,
     onEdit: (id) => openModal({ kind: 'cad', aba: 'user', registro: users.data?.find((u) => u.id === id) }),
+    onResetPassword: (id) => {
+      const u = users.data!.find((x) => x.id === id)!;
+      openModal({
+        kind: 'confirm',
+        icon: 'lock_reset',
+        title: 'Gerar nova senha?',
+        message: `A senha atual de “${u.nome}” deixa de valer e o acesso aberto é encerrado.`,
+        confirmLabel: 'Gerar nova senha',
+        onConfirm: async () => openModal({ kind: 'senha', nova: true, ...(await gerarSenha.mutateAsync(u.id)) }),
+      });
+    },
     onDelete: (id) => {
       const u = users.data!.find((x) => x.id === id)!;
       remove('usuário', u.nome, () => delUser.mutateAsync(u.id));
