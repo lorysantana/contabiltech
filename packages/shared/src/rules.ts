@@ -6,7 +6,7 @@ export function diasEntre(a: string, b: string) {
   return Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 }
 
-/** Mesmo dia no mês seguinte: "2026-11-28" → "2026-12-28" (RN04). */
+/** Mesmo dia no mês seguinte, ou o último dia se o mês for mais curto: "2027-01-31" → "2027-02-28" (RN04). */
 export function addMonth(iso: string) {
   let y = Number(iso.slice(0, 4));
   let m = Number(iso.slice(5, 7)) + 1;
@@ -14,7 +14,9 @@ export function addMonth(iso: string) {
     m = 1;
     y++;
   }
-  return `${y}-${String(m).padStart(2, '0')}${iso.slice(7)}`;
+  const ultimoDia = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const dia = Math.min(Number(iso.slice(8, 10)), ultimoDia);
+  return `${y}-${String(m).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
 }
 
 /** Situação da conta em relação a hoje (RN05). */
