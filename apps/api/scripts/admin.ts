@@ -17,9 +17,9 @@ const local = !/^postgres(ql)?:\/\//.test(DATABASE_URL);
 const database = await openDatabase(DATABASE_URL);
 try {
   if (local) await database.migrate();
-  const { usuario, senha } = await criarAdministrador(database.db, { nome, email });
+  const { usuario, senhaProvisoria } = await criarAdministrador(database.db, { nome, email });
   console.log(`Administrador criado no banco ${local ? 'local' : 'do Neon'}: ${usuario.nome} <${usuario.email}>`);
-  console.log(`Senha provisória (não será mostrada de novo): ${senha}`);
+  console.log(`Senha provisória (não será mostrada de novo): ${senhaProvisoria}`);
 } catch (e) {
   console.error(e instanceof Error ? e.message : e);
   process.exitCode = 1;
