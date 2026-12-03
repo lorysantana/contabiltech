@@ -4,6 +4,7 @@ import { Hono } from 'hono';
 import { exigeSessao, type AuthEnv } from '../auth/middleware.ts';
 import { confereSenha, hashSenha } from '../auth/senha.ts';
 import { abrirSessao, fecharSessao, type UsuarioDb } from '../auth/sessao.ts';
+import { usuarioView } from '../auth/usuarios.ts';
 import type { Deps } from '../context.ts';
 import { hojeEmSaoPaulo } from '../datas.ts';
 import { lancamentos, usuarios } from '../db/schema.ts';
@@ -20,7 +21,7 @@ export function authRoutes(deps: Deps) {
     const hoje = hojeEmSaoPaulo(deps.now());
     const [{ primeira }] = await db.select({ primeira: min(lancamentos.data) }).from(lancamentos);
     return {
-      usuario: { id: u.id, nome: u.nome, email: u.email, perfil: u.perfil },
+      usuario: usuarioView(u),
       hoje,
       meses: mesesComMovimento(primeira, hoje),
       trocarSenha: u.trocarSenha,

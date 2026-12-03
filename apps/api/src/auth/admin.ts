@@ -1,7 +1,6 @@
 import { usuarioSchema } from '@contabiltech/shared';
 import type { Db } from '../db/client.ts';
-import { usuarios } from '../db/schema.ts';
-import { gerarSenhaProvisoria, hashSenha } from './senha.ts';
+import { criarUsuario } from './usuarios.ts';
 
 /**
  * Cria um Administrador com senha provisória (script `db:admin`). Não mexe em usuários que já existem:
@@ -10,12 +9,7 @@ import { gerarSenhaProvisoria, hashSenha } from './senha.ts';
 export async function criarAdministrador(db: Db, dados: { nome: string; email: string }) {
   const r = usuarioSchema.safeParse({ ...dados, perfil: 'Administrador' });
   if (!r.success) throw new Error(r.error.issues[0].message);
-  const senha = gerarSenhaProvisoria();
-  const [usuario] = await db
-    .insert(usuarios)
-    .values({ ...r.data, email: r.data.email.toLowerCase(), senhaHash: await hashSenha(senha), trocarSenha: true })
-    .onConflictDoNothing({ target: usuarios.email })
-    .returning();
-  if (!usuario) throw new Error('Já existe um usuário com este e-mail.');
-  return { usuario, senha };
+  const criado = await criarUsuario(db, r.data);
+  if (!criado) throw new Error('Já existe um usuário com este e-mail.');
+  return criado;
 }

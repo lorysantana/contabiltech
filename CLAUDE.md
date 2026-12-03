@@ -78,9 +78,11 @@ Antes de dar uma tarefa como concluída, rode `typecheck`, `lint`, `test`, `buil
 - Contrato da API: `apps/web/src/api/routes.ts` (rotas, perfis e formatos) + `packages/shared` (tipos em `domain.ts`,
   regras em `rules.ts`, schemas Zod com as mensagens do protótipo em `schemas.ts`, dados do protótipo em
   `@contabiltech/shared/seed`). A Etapa 2 implementa essas rotas no Hono; o mock é a referência de comportamento.
-- API: `GET /api/health` e autenticação (#6). Toda rota nova usa `exigeSessao(deps)`, que também barra quem está com
+- API: `GET /api/health`, autenticação (#6) e cadastros (#7: `src/routes/cadastros.ts` e `usuarios.ts`). Toda rota nova usa `exigeSessao(deps)`, que também barra quem está com
   senha provisória (403 `trocar_senha`), e, conforme o perfil, `exigePerfil(podeFinanceiro)` ou `exigePerfil(podeAdministrar)`;
   o usuário fica em `c.var.usuario` e "hoje" vem de `hojeEmSaoPaulo(deps.now())`. Nos testes, `env.entrar(email)` faz o login.
+  Erros de chave estrangeira e de valor repetido viram 409 com `erroEmUso`/`erroDuplicado` (`src/db/erros.ts`).
+  A categoria `c10` (compras de mantimentos) não pode ser excluída nem mudar de tipo.
   A tela "Trocar senha" (`/trocar-senha`), prevista na #13, já foi feita na #6.
 - Banco pronto (#5): schema em `apps/api/src/db/schema.ts` (nomes em português, ids
   com o prefixo do protótipo), migrações em `apps/api/drizzle` (a `0001` grava as categorias padrão), `db:seed` e

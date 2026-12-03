@@ -185,7 +185,26 @@ describe('cadastros (RN08)', () => {
     expect(await error(api.usuarios.criar({ nome: 'X', email: 'carlos@escritoriorural.com.br', perfil: 'Colaborador' }))).toMatchObject({ status: 409 });
     expect(await error(api.usuarios.criar({ nome: 'X', email: 'invalido', perfil: 'Colaborador' }))).toMatchObject({ message: 'Informe um e-mail válido.' });
     expect(await error(api.usuarios.excluir('u1'))).toMatchObject({ status: 409 });
+    expect(await error(api.usuarios.atualizar('u1', { nome: 'Marta', email: 'marta@escritoriorural.com.br', perfil: 'Financeiro' }))).toMatchObject({ status: 409 });
     await api.usuarios.excluir('u4');
     expect(await api.usuarios.listar()).toHaveLength(3);
+  });
+
+  test('usuário novo entra com a senha provisória e precisa trocá-la', async () => {
+    const api = await as();
+    expect(await error(api.usuarios.gerarSenha('u1'))).toMatchObject({ status: 409 });
+    const { usuario, senhaProvisoria } = await api.usuarios.criar({ nome: 'Bia', email: 'bia@escritoriorural.com.br', perfil: 'Colaborador' });
+    const outra = await api.usuarios.gerarSenha(usuario.id);
+    expect(await error(api.auth.entrar({ email: usuario.email, senha: senhaProvisoria }))).toMatchObject({ status: 401 });
+    expect(await api.auth.entrar({ email: usuario.email, senha: outra.senhaProvisoria })).toMatchObject({ trocarSenha: true });
+    expect(await error(api.painel.obter())).toMatchObject({ status: 403, code: 'trocar_senha' });
+    expect(await api.auth.trocarSenha({ atual: outra.senhaProvisoria, nova: 'nova-senha-1' })).toMatchObject({ trocarSenha: false });
+    await api.painel.obter();
+  });
+
+  test('categoria em uso não muda de tipo, e a de mantimentos não é excluída', async () => {
+    const api = await as();
+    expect(await error(api.categorias.atualizar('c1', { nome: 'X', tipo: 'S' }))).toMatchObject({ status: 409, code: 'in_use' });
+    expect(await error(api.categorias.excluir('c10'))).toMatchObject({ status: 409, code: 'in_use' });
   });
 });

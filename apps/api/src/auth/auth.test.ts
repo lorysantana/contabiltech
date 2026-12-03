@@ -128,9 +128,11 @@ describe('troca de senha', () => {
 
   test('primeiro acesso: o administrador criado precisa trocar a senha provisória', async () => {
     const e = (env = await setup({ sample: false }));
-    const { usuario, senha } = await criarAdministrador(e.db, { nome: 'Dev Teste', email: 'Dev@Exemplo.com' });
-    expect(usuario).toMatchObject({ email: 'dev@exemplo.com', perfil: 'Administrador', trocarSenha: true });
-    expect(usuario.senhaHash).not.toContain(senha);
+    const { usuario, senhaProvisoria: senha } = await criarAdministrador(e.db, { nome: 'Dev Teste', email: 'Dev@Exemplo.com' });
+    expect(usuario).toEqual({ id: 'u1', nome: 'Dev Teste', email: 'dev@exemplo.com', perfil: 'Administrador' });
+    const [gravado] = await e.db.select().from(usuarios);
+    expect(gravado.trocarSenha).toBe(true);
+    expect(gravado.senhaHash).not.toContain(senha);
 
     expect(await (await e.entrar('dev@exemplo.com', senha)).json()).toMatchObject({ trocarSenha: true, meses: ['2026-11'] });
     const rotas = new Hono().get('/dados', exigeSessao(e.deps), (c) => c.text('ok'));
